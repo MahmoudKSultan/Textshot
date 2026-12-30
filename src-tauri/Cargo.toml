@@ -1,6 +1,6 @@
 [package]
 name = "textshot"
-version = "0.2.0"
+version = "0.2.1"
 description = "Fast, offline, cross-platform desktop OCR utility — capture any screen region and copy extracted text instantly."
 authors = ["Mahmoud Abu Sultan <mahmoodkns@hotmail.com>"]
 license = "MIT"

@@ -28,10 +28,8 @@ jobs:
             args: "--bundles deb,rpm,appimage"
           - platform: windows-latest
             args: "--bundles msi,nsis"
-          - platform: macos-14
+          - platform: macos-latest
             args: "--target aarch64-apple-darwin --bundles dmg"
-          - platform: macos-13
-            args: "--target x86_64-apple-darwin --bundles dmg"
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
@@ -63,7 +61,14 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "TextShot v__VERSION__"
-          releaseBody: "See CHANGELOG / release notes for details. Unsigned development artifacts require OS signing certificates for production distribution."
-          releaseDraft: true
-          prerelease: true
+          releaseBody: |
+            ## What's New in TextShot v__VERSION__
+
+            - **Redesigned Desktop UI (Light & Dark Modes):** Clean distraction-free workspace, 5-way Extraction Mode selector (`Auto`, `Prose`, `Code`, `Single-Line`, `Table`), SHA-256 offline model cards, floating Local OCR History cards, and bespoke app icons.
+            - **3-Tier Global Shortcuts (`Ctrl+Alt+S`):** Works silently from the system tray on Ubuntu 24.04 / GNOME Wayland (official `gsettings` + single-instance IPC, zero root), XDG GlobalShortcuts Portal (GNOME 48+ / KDE / Hyprland), X11, Windows, and macOS.
+            - **Instant 1-Step GNOME Capture & Clickable Notifications:** Fast crosshair selection with immediate desktop popup notifications displaying OCR accuracy — click the notification to jump straight to the main workspace, or enable **Open app window after background capture** in Settings.
+            - **High-Accuracy Offline OCR:** Pure-Rust image preprocessing, warm Tesseract worker, TSV indentation reconstruction, native Wayland `Ctrl+V` clipboard image OCR, first-class English + Arabic RTL support, and optional SHA-256-verified `tessdata_best` models.
+            - **Cross-Platform Core:** Native platform adapters for Linux (Wayland/X11), Windows (`Windows.Media.Ocr`), and macOS (`Apple Vision`).
+          releaseDraft: false
+          prerelease: false
           args: ${{ matrix.args }}

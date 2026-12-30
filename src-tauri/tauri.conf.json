@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "textshot",
   "mainBinaryName": "textshot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "identifier": "com.textshot.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -30,7 +30,14 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "rpm", "appimage", "msi", "nsis", "dmg"],
+    "targets": [
+      "deb",
+      "rpm",
+      "appimage",
+      "msi",
+      "nsis",
+      "dmg"
+    ],
     "publisher": "Mahmoud Abu Sultan",
     "shortDescription": "Fast, offline screen-to-text OCR desktop utility",
     "longDescription": "TextShot lets you capture any region of your screen via a global keyboard shortcut, extract text locally using offline OCR with strong English, Arabic, and programming code accuracy, and copy it directly to your clipboard.",
