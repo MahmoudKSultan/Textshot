@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-pub const CURRENT_SCHEMA_VERSION: u32 = 2;
+pub const CURRENT_SCHEMA_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
@@ -82,6 +82,18 @@ impl AppSettings {
             if self.ocr_language == "eng+ara+fra+spa" {
                 self.ocr_language = "auto".to_string();
             }
+            // Migrate v2 Shift+digit defaults that fail XKB keysym matching on GNOME Wayland
+            if self.schema_version < 3 {
+                if self.shortcuts.capture == "Ctrl+Shift+2" {
+                    self.shortcuts.capture = "Ctrl+Alt+S".to_string();
+                }
+                if self.shortcuts.capture_code == "Ctrl+Shift+3" {
+                    self.shortcuts.capture_code = "Ctrl+Alt+C".to_string();
+                }
+                if self.shortcuts.capture_clipboard == "Ctrl+Shift+4" {
+                    self.shortcuts.capture_clipboard = "Ctrl+Alt+V".to_string();
+                }
+            }
             self.schema_version = CURRENT_SCHEMA_VERSION;
         }
         Ok(self)
@@ -120,13 +132,21 @@ impl ConfigStore {
         };
 
         match serde_json::from_str::<AppSettings>(&raw) {
-            Ok(parsed) => match parsed.validate_and_migrate() {
-                Ok(migrated) => migrated,
-                Err(e) => {
-                    tracing::warn!("Invalid settings values, reverting to defaults: {}", e);
-                    AppSettings::default()
+            Ok(parsed) => {
+                let prev_ver = parsed.schema_version;
+                match parsed.validate_and_migrate() {
+                    Ok(migrated) => {
+                        if prev_ver < CURRENT_SCHEMA_VERSION {
+                            let _ = self.save_settings(&migrated);
+                        }
+                        migrated
+                    }
+                    Err(e) => {
+                        tracing::warn!("Invalid settings values, reverting to defaults: {}", e);
+                        AppSettings::default()
+                    }
                 }
-            },
+            }
             Err(e) => {
                 tracing::warn!("Corrupt settings.json, reverting to defaults: {}", e);
                 AppSettings::default()

@@ -33,9 +33,9 @@ TextShot is a fast, privacy-first desktop OCR utility built with **Tauri v2**, *
 
 | Shortcut (Linux / Win) | Shortcut (macOS) | Scope | Action |
 |---|---|---|---|
-| `Ctrl+Shift+2` | `Cmd+Shift+2` | Global | Capture Screen Text |
-| `Ctrl+Shift+3` | `Cmd+Shift+3` | Global | Capture Code (Preserve Indentation) |
-| `Ctrl+Shift+4` | `Cmd+Shift+4` | In-App | OCR Image in Clipboard |
+| `Ctrl+Alt+S` | `Cmd+Shift+2` | Global | Capture Screen Text |
+| `Ctrl+Alt+C` | `Cmd+Shift+3` | Global | Capture Code (Preserve Indentation) |
+| `Ctrl+Alt+V` | `Cmd+Shift+4` | In-App | OCR Image in Clipboard |
 | `Ctrl+,` | `Cmd+,` | In-App | Toggle Settings |
 | `Ctrl+V` | `Cmd+V` | In-App | Paste & OCR Clipboard Image |
 

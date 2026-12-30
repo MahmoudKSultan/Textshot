@@ -139,9 +139,9 @@ impl Default for ShortcutBindings {
         #[cfg(not(target_os = "macos"))]
         {
             Self {
-                capture: "Ctrl+Shift+2".to_string(),
-                capture_code: "Ctrl+Shift+3".to_string(),
-                capture_clipboard: "Ctrl+Shift+4".to_string(),
+                capture: "Ctrl+Alt+S".to_string(),
+                capture_code: "Ctrl+Alt+C".to_string(),
+                capture_clipboard: "Ctrl+Alt+V".to_string(),
                 toggle_settings: "Ctrl+,".to_string(),
             }
         }

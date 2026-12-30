@@ -18,7 +18,9 @@ const TEXTSHOT_CODE_PATH: &str =
 
 pub type ShortcutCallback = Arc<dyn Fn(&str) + Send + Sync>;
 
-/// Convert human accelerator (e.g. `Ctrl+Shift+2`, `Alt+Shift+T`) to GTK/GNOME `gsettings` syntax (`<Control><Shift>2`).
+/// Convert human accelerator (e.g. `Ctrl+Alt+S`, `Ctrl+Shift+2`) to GNOME/GTK `gsettings` syntax.
+/// Uses canonical `<Primary>` for Ctrl and maps `Shift + digit` to XKB shifted keysyms
+/// (`2` -> `at`, `3` -> `numbersign`, etc.) so Mutter/GNOME Shell actually fires the binding.
 pub fn to_gtk_accelerator(shortcut: &str) -> Result<String, AppError> {
     let trimmed = shortcut.trim();
     if trimmed.is_empty() {
@@ -31,15 +33,19 @@ pub fn to_gtk_accelerator(shortcut: &str) -> Result<String, AppError> {
         .collect();
     if parts.len() < 2 {
         return Err(AppError::InvalidInput(format!(
-            "Global shortcut '{}' must include at least one modifier (e.g. Ctrl+Shift+2)",
+            "Global shortcut '{}' must include at least one modifier (e.g. Ctrl+Alt+S)",
             shortcut
         )));
     }
     let mut out = String::new();
+    let mut has_shift = false;
     for &part in &parts[..parts.len() - 1] {
         match part.to_ascii_lowercase().as_str() {
-            "ctrl" | "control" | "commandorcontrol" => out.push_str("<Control>"),
-            "shift" => out.push_str("<Shift>"),
+            "ctrl" | "control" | "commandorcontrol" => out.push_str("<Primary>"),
+            "shift" => {
+                has_shift = true;
+                out.push_str("<Shift>");
+            }
             "alt" => out.push_str("<Alt>"),
             "super" | "meta" | "command" | "cmd" => out.push_str("<Super>"),
             other => {
@@ -61,6 +67,16 @@ pub fn to_gtk_accelerator(shortcut: &str) -> Result<String, AppError> {
                 "Escape cannot be bound as a global shortcut".to_string(),
             ))
         }
+        "1" if has_shift => "exclam".to_string(),
+        "2" if has_shift => "at".to_string(),
+        "3" if has_shift => "numbersign".to_string(),
+        "4" if has_shift => "dollar".to_string(),
+        "5" if has_shift => "percent".to_string(),
+        "6" if has_shift => "asciicircum".to_string(),
+        "7" if has_shift => "ampersand".to_string(),
+        "8" if has_shift => "asterisk".to_string(),
+        "9" if has_shift => "parenleft".to_string(),
+        "0" if has_shift => "parenright".to_string(),
         k if k.len() == 1 => k.to_string(),
         _ => key.to_string(),
     };
@@ -545,16 +561,17 @@ mod tests {
 
     #[test]
     fn converts_human_shortcuts_to_gtk_and_xdg_formats() {
+        assert_eq!(to_gtk_accelerator("Ctrl+Alt+S").unwrap(), "<Primary><Alt>s");
         assert_eq!(
             to_gtk_accelerator("Ctrl+Shift+2").unwrap(),
-            "<Control><Shift>2"
+            "<Primary><Shift>at"
         );
         assert_eq!(to_gtk_accelerator("Alt+Shift+T").unwrap(), "<Alt><Shift>t");
         assert_eq!(
             to_gtk_accelerator("Super+Shift+S").unwrap(),
             "<Super><Shift>s"
         );
-        assert_eq!(to_xdg_trigger("Ctrl+Shift+2"), "CTRL+SHIFT+2");
+        assert_eq!(to_xdg_trigger("Ctrl+Alt+S"), "CTRL+ALT+s");
         assert!(to_gtk_accelerator("Escape").is_err());
         assert!(to_gtk_accelerator("A").is_err());
     }

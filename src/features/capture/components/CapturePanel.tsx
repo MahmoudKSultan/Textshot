@@ -42,7 +42,7 @@ import { TextPreview } from "./TextPreview";
 type ActiveView = "workspace" | "settings" | "history" | "help";
 
 const DEFAULT_SETTINGS: AppSettings = {
-  schema_version: 2,
+  schema_version: 3,
   ocr_language: "auto",
   extraction_mode: "auto",
   ocr_engine: "auto",
@@ -63,9 +63,9 @@ const DEFAULT_SETTINGS: AppSettings = {
   history_retention_days: 7,
   theme: "system",
   shortcuts: {
-    capture: "Ctrl+Shift+2",
-    capture_code: "Ctrl+Shift+3",
-    capture_clipboard: "Ctrl+Shift+4",
+    capture: "Ctrl+Alt+S",
+    capture_code: "Ctrl+Alt+C",
+    capture_clipboard: "Ctrl+Alt+V",
     toggle_settings: "Ctrl+,",
   },
   gnome_shortcut_consent: false,
