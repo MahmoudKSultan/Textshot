@@ -44,6 +44,7 @@ function baseSnapshot(overrides?: Partial<AppSnapshot>): AppSnapshot {
       show_confidence: true,
       save_screenshot: false,
       hide_window_on_capture: true,
+      open_window_after_capture: false,
       close_to_tray: true,
       low_memory_background: true,
       start_hidden: false,
@@ -252,5 +253,41 @@ describe("CapturePanel — core regressions & UX", () => {
       text: "pub fn hello() {\n    println!(\"hi\");\n}",
     });
     expect(await screen.findByText("Copied!")).toBeInTheDocument();
+  });
+
+  it("triggers clipboard image OCR when pressing Ctrl+V on workspace", async () => {
+    mockInvoke.mockImplementation((cmd: string) => {
+      if (cmd === "get_snapshot") return Promise.resolve(baseSnapshot());
+      if (cmd === "get_model_catalog") return Promise.resolve([]);
+      if (cmd === "capture_clipboard_image") {
+        return Promise.resolve({
+          text: "Pasted screenshot text",
+          confidence: 96,
+          language_used: "eng",
+          engine_id: "tesseract",
+          mode: "auto",
+          source: "clipboard_image",
+          copied_to_clipboard: true,
+          appended_to_clipboard: false,
+          saved_screenshot_path: null,
+          timestamp: "09:42:00",
+          char_count: 22,
+          word_count: 3,
+          total_ms: 140,
+        });
+      }
+      return Promise.resolve(null);
+    });
+
+    render(<CapturePanel />);
+    await screen.findByText("v0.2.0");
+
+    fireEvent.keyDown(document, { key: "v", code: "KeyV", ctrlKey: true });
+    const editor = await screen.findByLabelText("Extracted text editor");
+    expect(editor).toHaveValue("Pasted screenshot text");
+    expect(mockInvoke).toHaveBeenCalledWith("capture_clipboard_image", {
+      language: "auto",
+      mode: "auto",
+    });
   });
 });

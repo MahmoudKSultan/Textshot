@@ -32,6 +32,7 @@ export interface AppSettings {
   show_confidence: boolean;
   save_screenshot: boolean;
   hide_window_on_capture: boolean;
+  open_window_after_capture: boolean;
   close_to_tray: boolean;
   low_memory_background: boolean;
   start_hidden: boolean;

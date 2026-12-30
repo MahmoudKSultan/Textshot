@@ -272,6 +272,13 @@ export function SettingsView({
               onChange={(v) => patch({ hide_window_on_capture: v })}
             />
             <ToggleRow
+              id="open-window-after-capture"
+              label="Open app window after background capture"
+              description="Bring TextShot to front after Ctrl+Alt+S capture (text is always copied to clipboard either way)."
+              checked={settings.open_window_after_capture}
+              onChange={(v) => patch({ open_window_after_capture: v })}
+            />
+            <ToggleRow
               id="close-to-tray"
               label="Keep running in system tray on close"
               description="Clicking X hides TextShot so global shortcuts stay active."

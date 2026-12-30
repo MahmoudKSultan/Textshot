@@ -78,12 +78,19 @@ pub fn spawn_background_capture(
             state.orchestrator.run_interactive(&settings, req).await
         };
 
-        if let Err(err) = finalize_outcome(&app, &state, res) {
-            if !matches!(
-                err,
-                AppError::CaptureCancelled | AppError::CaptureInProgress
-            ) {
-                tracing::warn!(code = err.code(), "Background capture failed: {}", err);
+        match finalize_outcome(&app, &state, res) {
+            Ok(_) => {
+                if settings.open_window_after_capture {
+                    crate::ensure_main_window(&app);
+                }
+            }
+            Err(err) => {
+                if !matches!(
+                    err,
+                    AppError::CaptureCancelled | AppError::CaptureInProgress
+                ) {
+                    tracing::warn!(code = err.code(), "Background capture failed: {}", err);
+                }
             }
         }
     });

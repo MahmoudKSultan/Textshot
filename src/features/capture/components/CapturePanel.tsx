@@ -51,6 +51,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   show_confidence: true,
   save_screenshot: false,
   hide_window_on_capture: true,
+  open_window_after_capture: false,
   close_to_tray: true,
   low_memory_background: true,
   start_hidden: false,
@@ -242,8 +243,21 @@ export function CapturePanel() {
     }
   }, [settings.ocr_language, settings.extraction_mode]);
 
-  // Support Ctrl+V pasting an image directly into the workspace
+  // Support Ctrl+V pasting a screenshot/image directly into the workspace:
+  // 1) keydown fallback calls native Rust/GTK clipboard image reader (works reliably on GNOME Wayland
+  //    even when no editable textarea has focus, where WebKitGTK does not fire DOM `paste` events).
+  // 2) DOM paste listener also handles clipboardData image items if the editor is focused.
   useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (view !== "workspace" || loadingRef.current || isRecordingShortcut) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "v") {
+        const tag = (document.activeElement?.tagName ?? "").toLowerCase();
+        if (tag === "textarea" || tag === "input") return;
+        e.preventDefault();
+        void handleCaptureClipboard();
+      }
+    };
+
     const onPaste = (e: ClipboardEvent) => {
       if (view !== "workspace" || loadingRef.current) return;
       const items = e.clipboardData?.items;
@@ -273,9 +287,14 @@ export function CapturePanel() {
         }
       }
     };
+
+    document.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("paste", onPaste);
-    return () => window.removeEventListener("paste", onPaste);
-  }, [view, settings.ocr_language, settings.extraction_mode]);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("paste", onPaste);
+    };
+  }, [view, isRecordingShortcut, handleCaptureClipboard, settings.ocr_language, settings.extraction_mode]);
 
   // Wired in-app shortcuts (fixes TS-004!)
   useInAppShortcuts(settings.shortcuts, isRecordingShortcut, {

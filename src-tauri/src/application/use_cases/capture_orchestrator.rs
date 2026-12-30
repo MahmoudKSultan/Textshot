@@ -230,14 +230,14 @@ impl CaptureOrchestrator {
             let body = if settings.notify_include_preview {
                 let snippet: String = outcome.text.chars().take(80).collect();
                 format!(
-                    "{} ({} chars • {:.0}%)",
+                    "{} ({} chars · {:.0}% accuracy) — Click to open",
                     snippet.replace('\n', " "),
                     char_count,
                     outcome.confidence
                 )
             } else {
                 format!(
-                    "{} characters ({} words) • {:.0}% confidence",
+                    "{} chars ({} words) · {:.0}% accuracy — Click to open",
                     char_count, word_count, outcome.confidence
                 )
             };
