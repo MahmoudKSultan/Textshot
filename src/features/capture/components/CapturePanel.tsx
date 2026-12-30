@@ -369,7 +369,7 @@ export function CapturePanel() {
 
   return (
     <div
-      className="flex flex-col gap-3 flex-1 min-h-0"
+      className="flex flex-col flex-1 min-h-0 bg-ts-surface"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingFile(true);
@@ -377,41 +377,41 @@ export function CapturePanel() {
       onDragLeave={() => setIsDraggingFile(false)}
       onDrop={(e) => void handleDrop(e)}
     >
-      {/* Top Bar */}
-      <header className="flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* Stitch Minimal Flush Header */}
+      <header className="px-4 py-3 border-b border-ts-border bg-ts-card flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0">
           <img
             src="/favicon.svg"
             alt=""
-            className="w-7 h-7 rounded-lg shadow-sm shrink-0"
+            className="w-7 h-7 rounded-lg shrink-0"
           />
-          <h1 className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
+          <h1 className="text-[16px] font-semibold text-ts-ink tracking-tight">
             TextShot
           </h1>
-          <span className="text-[10.5px] px-1.5 py-0.5 rounded-md bg-zinc-200/75 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-400 font-mono">
+          <span className="font-mono text-xs font-medium px-2 py-0.5 rounded-md bg-ts-container border border-ts-border text-ts-muted tabular-nums">
             v{platform.app_version}
           </span>
         </div>
 
         {/* Clean ≥32px accessible navigation icon buttons (TS-028) */}
-        <div className="flex items-center gap-1.5">
+        <nav aria-label="Utility navigation" className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => setView((v) => (v === "history" ? "workspace" : "history"))}
             aria-label="Open history"
             aria-pressed={view === "history"}
             title="Local OCR History"
-            className={`relative w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`relative w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ts-primary ${
               view === "history"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200"
+                ? "bg-ts-primary text-white"
+                : "text-ts-muted hover:bg-ts-container hover:text-ts-ink"
             }`}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             {history.length > 0 && view !== "history" && (
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500" />
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-ts-primary" />
             )}
           </button>
 
@@ -421,13 +421,13 @@ export function CapturePanel() {
             aria-label="Open help"
             aria-pressed={view === "help"}
             title="Help & Diagnostics"
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ts-primary ${
               view === "help"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200"
+                ? "bg-ts-primary text-white"
+                : "text-ts-muted hover:bg-ts-container hover:text-ts-ink"
             }`}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M12 18h.01" />
               <circle cx="12" cy="12" r="10" />
             </svg>
@@ -439,29 +439,19 @@ export function CapturePanel() {
             aria-label="Open settings"
             aria-pressed={view === "settings"}
             title={`Settings (${settings.shortcuts.toggle_settings})`}
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ts-primary ${
               view === "settings"
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200"
+                ? "bg-ts-primary text-white"
+                : "text-ts-muted hover:bg-ts-container hover:text-ts-ink"
             }`}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </button>
-        </div>
+        </nav>
       </header>
-
-      {/* Onboarding Consent Banner for GNOME Wayland */}
-      {view === "workspace" && !bannerDismissed && (
-        <OnboardingBanner
-          status={shortcutStatus}
-          onEnableGnomeShortcut={handleEnableGnome}
-          onDismiss={() => setBannerDismissed(true)}
-          busy={onboardingBusy}
-        />
-      )}
 
       {/* Main Content View */}
       {view === "settings" ? (
@@ -521,53 +511,72 @@ export function CapturePanel() {
         />
       ) : (
         <>
-          <TextPreview
-            text={text}
-            onChangeText={setText}
-            outcome={outcome}
-            error={error}
-            showConfidence={settings.show_confidence}
-            mode={settings.extraction_mode}
-            shortcutLabel={settings.shortcuts.capture}
-            onCopy={copyText}
-            onClear={() => {
-              setText("");
-              setOutcome(null);
-              setError(null);
-            }}
-            isDraggingFile={isDraggingFile}
-          />
+          {/* Padded Workspace Body */}
+          <div className="flex-1 p-4 flex flex-col gap-3 min-h-0">
+            {!bannerDismissed && (
+              <OnboardingBanner
+                status={shortcutStatus}
+                onEnableGnomeShortcut={handleEnableGnome}
+                onDismiss={() => setBannerDismissed(true)}
+                busy={onboardingBusy}
+              />
+            )}
 
-          <CaptureButton
-            onCapture={() => void handleCapture()}
-            onCaptureClipboard={() => void handleCaptureClipboard()}
-            onOpenFile={() => void handleOpenFile()}
-            disabled={loading}
-            shortcutLabel={settings.shortcuts.capture}
-          />
+            <TextPreview
+              text={text}
+              onChangeText={setText}
+              outcome={outcome}
+              error={error}
+              showConfidence={settings.show_confidence}
+              mode={settings.extraction_mode}
+              shortcutLabel={settings.shortcuts.capture}
+              onCopy={copyText}
+              onClear={() => {
+                setText("");
+                setOutcome(null);
+                setError(null);
+              }}
+              isDraggingFile={isDraggingFile}
+            />
 
-          {/* Compact Footer Status Bar */}
-          <footer className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 px-1 shrink-0">
+            <CaptureButton
+              onCapture={() => void handleCapture()}
+              onCaptureClipboard={() => void handleCaptureClipboard()}
+              onOpenFile={() => void handleOpenFile()}
+              disabled={loading}
+              shortcutLabel={settings.shortcuts.capture}
+            />
+          </div>
+
+          {/* Stitch Subtle Flush Status Footer */}
+          <footer className="px-4 py-2 border-t border-ts-border bg-ts-low flex items-center justify-between text-xs text-ts-muted shrink-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    shortcutStatus.active ? "bg-emerald-500" : "bg-amber-500"
+                  className={`w-2 h-2 rounded-full ${
+                    shortcutStatus.active ? "bg-ts-success-dot" : "bg-amber-500"
                   }`}
                 />
                 <span>
-                  {shortcutStatus.active
-                    ? `Global: ${shortcutStatus.registered_capture ?? settings.shortcuts.capture}`
-                    : "Global shortcut inactive"}
+                  {shortcutStatus.active ? (
+                    <>
+                      Global:{" "}
+                      <span className="font-mono font-medium text-ts-ink">
+                        {shortcutStatus.registered_capture ?? settings.shortcuts.capture}
+                      </span>
+                    </>
+                  ) : (
+                    "Global shortcut inactive"
+                  )}
                 </span>
               </span>
               {settings.open_window_after_capture && (
-                <span className="px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium text-[10.5px]">
+                <span className="px-2 py-0.5 rounded-full bg-ts-card border border-ts-border text-ts-muted font-semibold text-[11px]">
                   Auto-open ON
                 </span>
               )}
               {settings.additive_mode && (
-                <span className="px-1.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-white/[0.07] text-zinc-700 dark:text-zinc-300 font-medium text-[10.5px]">
+                <span className="px-2 py-0.5 rounded-full bg-ts-card border border-ts-border text-ts-muted font-semibold text-[11px]">
                   Append ON
                 </span>
               )}

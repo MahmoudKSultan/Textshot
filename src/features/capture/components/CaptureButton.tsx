@@ -14,7 +14,7 @@ export function CaptureButton({
   shortcutLabel,
 }: CaptureButtonProps) {
   return (
-    <div className="flex items-center gap-2 shrink-0">
+    <div className="grid grid-cols-12 gap-2 shrink-0">
       <button
         type="button"
         onClick={onCapture}
@@ -22,25 +22,25 @@ export function CaptureButton({
         aria-label="Capture screen region and run OCR"
         aria-busy={disabled}
         className={`
-          group relative flex-1 h-11 px-4 text-[13.5px] font-semibold rounded-xl
-          transition-all duration-150 active:scale-[0.99]
-          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0d12]
+          col-span-6 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
+          text-[13.5px] font-medium shadow-sm transition-colors duration-150
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ts-primary focus-visible:ring-offset-2
           ${
             disabled
-              ? "bg-zinc-200 dark:bg-white/[0.07] text-zinc-400 dark:text-zinc-500 cursor-not-allowed"
-              : "bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white shadow-[0_1px_2px_rgba(79,70,229,0.35),0_4px_14px_rgba(79,70,229,0.25)] hover:shadow-[0_2px_16px_rgba(99,102,241,0.4)] cursor-pointer border border-indigo-400/30"
+              ? "bg-ts-container text-ts-muted cursor-not-allowed border border-ts-border"
+              : "bg-ts-primary hover:bg-ts-primary-deep text-white cursor-pointer"
           }
         `}
       >
         {disabled ? (
-          <span className="flex items-center justify-center gap-2.5">
+          <>
             <span className="inline-block w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
             <span>Extracting text...</span>
-          </span>
+          </>
         ) : (
-          <span className="flex items-center justify-center gap-2.5">
+          <>
             <svg
-              className="w-4 h-4 opacity-90 shrink-0"
+              className="w-4 h-4 shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -54,11 +54,11 @@ export function CaptureButton({
             </svg>
             <span>Capture Screen</span>
             {shortcutLabel && (
-              <kbd className="px-1.5 py-0.5 text-[11px] font-mono font-medium rounded-md bg-white/15 border border-white/20 text-white/95">
+              <kbd className="px-2 py-0.5 text-[11.5px] font-mono font-medium rounded-md bg-ts-primary-deep/80 border border-white/25 text-white">
                 {shortcutLabel}
               </kbd>
             )}
-          </span>
+          </>
         )}
       </button>
 
@@ -68,9 +68,9 @@ export function CaptureButton({
         disabled={disabled}
         title="Extract text from image in clipboard (Ctrl+V)"
         aria-label="OCR clipboard image"
-        className="h-11 px-3.5 rounded-xl surface-card text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1a1e29] hover:border-zinc-300 dark:hover:border-white/[0.14] disabled:opacity-40 transition-all text-xs font-medium inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="col-span-3 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-ts-card border border-ts-border text-ts-ink hover:bg-ts-container shadow-sm disabled:opacity-40 transition-colors duration-150 text-[13.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ts-primary"
       >
-        <svg className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-4 h-4 text-ts-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9}>
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -86,9 +86,9 @@ export function CaptureButton({
         disabled={disabled}
         title="Open image file for OCR"
         aria-label="Open image file"
-        className="h-11 px-3.5 rounded-xl surface-card text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-[#1a1e29] hover:border-zinc-300 dark:hover:border-white/[0.14] disabled:opacity-40 transition-all text-xs font-medium inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="col-span-3 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-ts-card border border-ts-border text-ts-ink hover:bg-ts-container shadow-sm disabled:opacity-40 transition-colors duration-150 text-[13.5px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ts-primary"
       >
-        <svg className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+        <svg className="w-4 h-4 text-ts-muted shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.9}>
           <path
             strokeLinecap="round"
             strokeLinejoin="round"
