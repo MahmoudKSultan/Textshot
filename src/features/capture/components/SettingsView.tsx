@@ -30,6 +30,19 @@ interface SettingsViewProps {
 
 type SettingsTab = "general" | "ocr" | "shortcuts" | "privacy";
 
+function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-1.5">
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 px-1">
+        {title}
+      </h3>
+      <div className="rounded-xl surface-subtle divide-y divide-zinc-200/70 dark:divide-white/[0.06] px-3.5">
+        {children}
+      </div>
+    </section>
+  );
+}
+
 function ToggleRow({
   id,
   label,
@@ -44,13 +57,13 @@ function ToggleRow({
   onChange: (val: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-1.5">
+    <div className="flex items-start justify-between gap-4 py-2.5">
       <div className="min-w-0">
-        <label htmlFor={id} className="text-[13px] font-medium text-stone-800 dark:text-stone-200 block">
+        <label htmlFor={id} className="text-[13px] font-medium text-zinc-800 dark:text-zinc-100 block cursor-pointer">
           {label}
         </label>
         {description && (
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 mt-0.5 leading-snug">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
             {description}
           </p>
         )}
@@ -61,12 +74,12 @@ function ToggleRow({
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 shrink-0 mt-0.5 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 ${
-          checked ? "bg-stone-900 dark:bg-stone-100" : "bg-stone-300 dark:bg-stone-700"
+        className={`relative inline-flex h-5 w-9 shrink-0 mt-0.5 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+          checked ? "bg-indigo-600 dark:bg-indigo-500" : "bg-zinc-300 dark:bg-zinc-700"
         }`}
       >
         <span
-          className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white dark:bg-stone-950 shadow-sm transition-transform ${
+          className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
             checked ? "translate-x-4" : "translate-x-0"
           }`}
         />
@@ -119,15 +132,15 @@ function ShortcutRecorderRow({
   }, [recording, onSave, onRecordingChange]);
 
   return (
-    <div className="flex items-center justify-between py-2 gap-3">
-      <span className="text-[13px] text-stone-700 dark:text-stone-200">{label}</span>
+    <div className="flex items-center justify-between py-2.5 gap-3">
+      <span className="text-[13px] text-zinc-700 dark:text-zinc-200">{label}</span>
       <button
         type="button"
         onClick={() => setRecording(true)}
-        className={`text-xs px-2.5 py-1.5 rounded-lg border font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 ${
+        className={`text-xs px-2.5 py-1.5 rounded-lg border font-mono transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
           recording
-            ? "bg-amber-50 dark:bg-amber-950 border-amber-500 text-amber-800 dark:text-amber-300"
-            : "bg-white dark:bg-stone-900 border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-200 hover:border-stone-400"
+            ? "bg-amber-50 dark:bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300"
+            : "bg-white dark:bg-[#1a1e29] border-zinc-200 dark:border-white/[0.1] text-zinc-700 dark:text-zinc-200 hover:border-indigo-400 dark:hover:border-indigo-400/50"
         }`}
       >
         {recording ? "Press keys (Esc cancels)..." : value || "Disabled"}
@@ -170,233 +183,278 @@ export function SettingsView({
   const installedLangs = languages.filter((l) => l.installed);
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm overflow-hidden">
+    <div className="flex flex-col flex-1 min-h-0 rounded-2xl surface-card overflow-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-stone-200 dark:border-stone-800 shrink-0">
-        <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-100">Settings</h2>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-white/[0.06] shrink-0">
+        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Settings</h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close settings"
-          className="px-2.5 py-1 text-xs font-medium rounded-lg text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+          className="px-3 py-1 text-xs font-medium rounded-lg bg-zinc-100 dark:bg-white/[0.07] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200/70 dark:hover:bg-white/[0.12] transition-colors"
         >
           Done
         </button>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-stone-200 dark:border-stone-800 shrink-0 px-2" role="tablist">
-        {(
-          [
-            ["general", "General"],
-            ["ocr", "OCR & Models"],
-            ["shortcuts", "Shortcuts"],
-            ["privacy", "Privacy & History"],
-          ] as [SettingsTab, string][]
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
-              tab === id
-                ? "border-stone-900 dark:border-stone-100 text-stone-900 dark:text-stone-100"
-                : "border-transparent text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* Segmented Pill Tabs */}
+      <div className="px-4 pt-3 pb-2 shrink-0">
+        <div
+          className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-zinc-100/90 dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/[0.06]"
+          role="tablist"
+        >
+          {(
+            [
+              ["general", "General"],
+              ["ocr", "OCR & Models"],
+              ["shortcuts", "Shortcuts"],
+              ["privacy", "Privacy"],
+            ] as [SettingsTab, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={`py-1.5 px-2 text-xs font-medium rounded-lg transition-all ${
+                tab === id
+                  ? "bg-white dark:bg-[#1e2330] text-zinc-900 dark:text-white shadow-sm"
+                  : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {errorBanner && (
-        <div role="alert" className="mx-4 mt-3 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-300">
+        <div
+          role="alert"
+          className="mx-4 mt-1 px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/25 text-xs text-rose-700 dark:text-rose-300"
+        >
           {errorBanner}
         </div>
       )}
 
-      {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
         {tab === "general" && (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <label htmlFor="theme-select" className="text-[13px] font-medium text-stone-800 dark:text-stone-200">
-                Appearance
-              </label>
-              <select
-                id="theme-select"
-                value={settings.theme}
-                onChange={(e) => patch({ theme: e.target.value as ThemePreference })}
-                className="text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-800 dark:text-stone-100"
-              >
-                <option value="system">System</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </div>
+          <div className="space-y-4">
+            {/* Appearance Segmented Selector */}
+            <SettingsGroup title="Appearance">
+              <div className="flex items-center justify-between py-2.5 gap-3">
+                <div>
+                  <span className="text-[13px] font-medium text-zinc-800 dark:text-zinc-100 block">
+                    Theme
+                  </span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Follow desktop theme or lock light/dark
+                  </span>
+                </div>
+                <div className="inline-flex p-0.5 rounded-lg bg-zinc-200/70 dark:bg-white/[0.06]">
+                  {(
+                    [
+                      ["system", "System"],
+                      ["light", "Light"],
+                      ["dark", "Dark"],
+                    ] as [ThemePreference, string][]
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => patch({ theme: value })}
+                      className={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                        settings.theme === value
+                          ? "bg-white dark:bg-[#232838] text-zinc-900 dark:text-white shadow-sm"
+                          : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </SettingsGroup>
 
-            <ToggleRow
-              id="auto-copy"
-              label="Auto-copy to clipboard"
-              description="Copy extracted text immediately after OCR completes."
-              checked={settings.auto_copy}
-              onChange={(v) => patch({ auto_copy: v })}
-            />
-            <ToggleRow
-              id="additive-mode"
-              label="Additive capture mode"
-              description="Append new OCR captures onto existing clipboard text."
-              checked={settings.additive_mode}
-              onChange={(v) => patch({ additive_mode: v })}
-            />
-            <ToggleRow
-              id="show-confidence"
-              label="Show confidence score"
-              checked={settings.show_confidence}
-              onChange={(v) => patch({ show_confidence: v })}
-            />
-            <ToggleRow
-              id="save-screenshot"
-              label="Save screenshot to Pictures/TextShot"
-              description="Saves captured PNG privately (0600 permissions) when enabled."
-              checked={settings.save_screenshot}
-              onChange={(v) => patch({ save_screenshot: v })}
-            />
-            <ToggleRow
-              id="hide-window-on-capture"
-              label="Hide main window during capture"
-              description="Prevents TextShot from overlapping text you want to select."
-              checked={settings.hide_window_on_capture}
-              onChange={(v) => patch({ hide_window_on_capture: v })}
-            />
-            <ToggleRow
-              id="open-window-after-capture"
-              label="Open app window after background capture"
-              description="Bring TextShot to front after Ctrl+Alt+S capture (text is always copied to clipboard either way)."
-              checked={settings.open_window_after_capture}
-              onChange={(v) => patch({ open_window_after_capture: v })}
-            />
-            <ToggleRow
-              id="close-to-tray"
-              label="Keep running in system tray on close"
-              description="Clicking X hides TextShot so global shortcuts stay active."
-              checked={settings.close_to_tray}
-              onChange={(v) => patch({ close_to_tray: v })}
-            />
-            <ToggleRow
-              id="low-mem-bg"
-              label="Low-memory background mode"
-              description="Releases WebView RAM while hidden in tray; rehydrates state on reopen."
-              checked={settings.low_memory_background}
-              onChange={(v) => patch({ low_memory_background: v })}
-            />
-            <ToggleRow
-              id="launch-startup"
-              label="Launch at system startup (hidden)"
-              checked={settings.launch_at_startup}
-              onChange={(v) => patch({ launch_at_startup: v })}
-            />
-            <ToggleRow
-              id="notify-capture"
-              label="Desktop notification after capture"
-              checked={settings.notify_on_capture}
-              onChange={(v) => patch({ notify_on_capture: v })}
-            />
+            {/* Capture & Clipboard */}
+            <SettingsGroup title="Capture & Clipboard">
+              <ToggleRow
+                id="auto-copy"
+                label="Auto-copy to clipboard"
+                description="Copy extracted text immediately after OCR completes."
+                checked={settings.auto_copy}
+                onChange={(v) => patch({ auto_copy: v })}
+              />
+              <ToggleRow
+                id="additive-mode"
+                label="Additive capture mode"
+                description="Append new OCR captures onto existing clipboard text."
+                checked={settings.additive_mode}
+                onChange={(v) => patch({ additive_mode: v })}
+              />
+              <ToggleRow
+                id="show-confidence"
+                label="Show accuracy score"
+                description="Display OCR confidence badge in the editor toolbar."
+                checked={settings.show_confidence}
+                onChange={(v) => patch({ show_confidence: v })}
+              />
+              <ToggleRow
+                id="save-screenshot"
+                label="Save screenshot to Pictures/TextShot"
+                description="Saves captured PNG privately (0600 permissions) when enabled."
+                checked={settings.save_screenshot}
+                onChange={(v) => patch({ save_screenshot: v })}
+              />
+            </SettingsGroup>
+
+            {/* Window & Background */}
+            <SettingsGroup title="Window & Background">
+              <ToggleRow
+                id="open-window-after-capture"
+                label="Open app window after background capture"
+                description="Bring TextShot to front after a global shortcut capture (text is always copied either way)."
+                checked={settings.open_window_after_capture}
+                onChange={(v) => patch({ open_window_after_capture: v })}
+              />
+              <ToggleRow
+                id="hide-window-on-capture"
+                label="Hide main window during capture"
+                description="Prevents TextShot from covering text you want to select."
+                checked={settings.hide_window_on_capture}
+                onChange={(v) => patch({ hide_window_on_capture: v })}
+              />
+              <ToggleRow
+                id="close-to-tray"
+                label="Keep running in system tray on close"
+                description="Clicking X hides TextShot so global shortcuts stay active."
+                checked={settings.close_to_tray}
+                onChange={(v) => patch({ close_to_tray: v })}
+              />
+              <ToggleRow
+                id="low-mem-bg"
+                label="Low-memory background mode"
+                description="Releases WebView RAM while hidden in tray; rehydrates state on reopen."
+                checked={settings.low_memory_background}
+                onChange={(v) => patch({ low_memory_background: v })}
+              />
+              <ToggleRow
+                id="launch-startup"
+                label="Launch at system startup (hidden)"
+                checked={settings.launch_at_startup}
+                onChange={(v) => patch({ launch_at_startup: v })}
+              />
+            </SettingsGroup>
+
+            {/* Notifications */}
+            <SettingsGroup title="Notifications">
+              <ToggleRow
+                id="notify-capture"
+                label="Desktop notification after capture"
+                description="Shows a clickable popup with accuracy — click to open TextShot."
+                checked={settings.notify_on_capture}
+                onChange={(v) => patch({ notify_on_capture: v })}
+              />
+            </SettingsGroup>
           </div>
         )}
 
         {tab === "ocr" && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="ocr-lang-select" className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">
-                  OCR Language
+            <SettingsGroup title="Recognition Defaults">
+              <div className="grid grid-cols-2 gap-3 py-3">
+                <div>
+                  <label htmlFor="ocr-lang-select" className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                    OCR Language
+                  </label>
+                  <select
+                    id="ocr-lang-select"
+                    value={settings.ocr_language}
+                    onChange={(e) => patch({ ocr_language: e.target.value })}
+                    className="w-full text-xs px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1a1e29] text-zinc-800 dark:text-zinc-100"
+                  >
+                    <option value="auto">Auto (Smart Script Detection)</option>
+                    {installedLangs.some((l) => l.code === "eng") &&
+                      installedLangs.some((l) => l.code === "ara") && (
+                        <option value="eng+ara">English + Arabic (Mixed)</option>
+                      )}
+                    {installedLangs.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.name} ({l.code}){l.is_best_model ? " ★ Best" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="ocr-mode-select" className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                    Extraction Mode
+                  </label>
+                  <select
+                    id="ocr-mode-select"
+                    value={settings.extraction_mode}
+                    onChange={(e) => patch({ extraction_mode: e.target.value as ExtractionMode })}
+                    className="w-full text-xs px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1a1e29] text-zinc-800 dark:text-zinc-100"
+                  >
+                    <option value="auto">Auto</option>
+                    <option value="prose">Prose (Paragraphs)</option>
+                    <option value="code">Code (Preserve Indentation)</option>
+                    <option value="single_line">Single Line (Join Wraps)</option>
+                    <option value="table">Table (Preserve Columns)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between py-2.5">
+                <label htmlFor="ocr-engine-select" className="text-[13px] font-medium text-zinc-800 dark:text-zinc-100">
+                  OCR Engine
                 </label>
                 <select
-                  id="ocr-lang-select"
-                  value={settings.ocr_language}
-                  onChange={(e) => patch({ ocr_language: e.target.value })}
-                  className="w-full text-xs px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-800 dark:text-stone-100"
+                  id="ocr-engine-select"
+                  value={settings.ocr_engine}
+                  onChange={(e) => patch({ ocr_engine: e.target.value })}
+                  className="text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1a1e29] text-zinc-800 dark:text-zinc-100"
                 >
-                  <option value="auto">Auto (Smart Script Detection)</option>
-                  {installedLangs.some((l) => l.code === "eng") &&
-                    installedLangs.some((l) => l.code === "ara") && (
-                      <option value="eng+ara">English + Arabic (Mixed)</option>
-                    )}
-                  {installedLangs.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.name} ({l.code}){l.is_best_model ? " ★ Best" : ""}
+                  <option value="auto">Auto ({platform.default_engine})</option>
+                  {platform.available_engines.map((e) => (
+                    <option key={e} value={e}>
+                      {e}
                     </option>
                   ))}
                 </select>
               </div>
 
-              <div>
-                <label htmlFor="ocr-mode-select" className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1">
-                  Extraction Mode
-                </label>
-                <select
-                  id="ocr-mode-select"
-                  value={settings.extraction_mode}
-                  onChange={(e) => patch({ extraction_mode: e.target.value as ExtractionMode })}
-                  className="w-full text-xs px-2.5 py-2 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-800 dark:text-stone-100"
-                >
-                  <option value="auto">Auto</option>
-                  <option value="prose">Prose (Paragraphs)</option>
-                  <option value="code">Code (Preserve Indentation)</option>
-                  <option value="single_line">Single Line (Join Wraps)</option>
-                  <option value="table">Table (Preserve Columns)</option>
-                </select>
+              <ToggleRow
+                id="strip-bidi"
+                label="Clean invisible BiDi markers"
+                description="Removes stray LRM/RLM control characters in mixed Arabic/English text."
+                checked={settings.strip_bidi_controls}
+                onChange={(v) => patch({ strip_bidi_controls: v })}
+              />
+            </SettingsGroup>
+
+            <section className="space-y-2">
+              <div className="px-1">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  Optional High-Accuracy Models (tessdata_best)
+                </h3>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5">
+                  Explicit, SHA-256 checksum-verified offline models. Improves Arabic, code, and table accuracy.
+                </p>
               </div>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <label htmlFor="ocr-engine-select" className="text-[13px] font-medium text-stone-800 dark:text-stone-200">
-                OCR Engine
-              </label>
-              <select
-                id="ocr-engine-select"
-                value={settings.ocr_engine}
-                onChange={(e) => patch({ ocr_engine: e.target.value })}
-                className="text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-800 dark:text-stone-100"
-              >
-                <option value="auto">Auto ({platform.default_engine})</option>
-                {platform.available_engines.map((e) => (
-                  <option key={e} value={e}>
-                    {e}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <ToggleRow
-              id="strip-bidi"
-              label="Clean invisible BiDi markers"
-              description="Removes stray LRM/RLM control characters in mixed Arabic/English text."
-              checked={settings.strip_bidi_controls}
-              onChange={(v) => patch({ strip_bidi_controls: v })}
-            />
-
-            <div className="pt-2 border-t border-stone-200 dark:border-stone-800">
-              <p className="text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1">
-                Optional High-Accuracy Models (tessdata_best)
-              </p>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 mb-2.5">
-                Explicit, SHA-256 checksum-verified offline models. Dramatically improves Arabic, code, and table accuracy.
-              </p>
               <div className="space-y-1.5">
                 {modelCatalog.map((m) => (
                   <div
                     key={m.code}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800"
+                    className="flex items-center justify-between px-3.5 py-2.5 rounded-xl surface-subtle"
                   >
                     <div>
-                      <p className="text-xs font-medium text-stone-800 dark:text-stone-200">
+                      <p className="text-xs font-medium text-zinc-800 dark:text-zinc-100">
                         {m.name}
                       </p>
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono">
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
                         ~{m.size_mb} MB · sha256:{m.sha256.slice(0, 10)}…
                       </p>
                     </div>
@@ -412,7 +470,7 @@ export function SettingsView({
                             setBusyModel(null);
                           }
                         }}
-                        className="px-2.5 py-1 text-xs rounded-md border border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-red-600"
+                        className="px-2.5 py-1 text-xs rounded-lg border border-zinc-200 dark:border-white/[0.1] text-zinc-600 dark:text-zinc-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
                       >
                         {busyModel === m.code ? "..." : "Remove"}
                       </button>
@@ -428,7 +486,7 @@ export function SettingsView({
                             setBusyModel(null);
                           }
                         }}
-                        className="px-2.5 py-1 text-xs font-medium rounded-md bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 hover:opacity-90 disabled:opacity-40"
+                        className="px-3 py-1 text-xs font-medium rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm disabled:opacity-40 transition-colors"
                       >
                         {busyModel === m.code ? "Downloading..." : "Download"}
                       </button>
@@ -436,28 +494,33 @@ export function SettingsView({
                   </div>
                 ))}
               </div>
-            </div>
+            </section>
           </div>
         )}
 
         {tab === "shortcuts" && (
-          <div className="space-y-3">
-            <div className="p-3 rounded-lg bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 space-y-2">
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl surface-subtle space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-stone-800 dark:text-stone-200">
+                <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-100">
                   Global Shortcut Status
                 </span>
                 <span
-                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                  className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full ${
                     shortcutStatus.active
-                      ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400"
-                      : "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400"
+                      ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                      : "bg-amber-500/12 text-amber-700 dark:text-amber-400"
                   }`}
                 >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      shortcutStatus.active ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                  />
                   {shortcutStatus.active ? "Active" : "Needs Setup"}
                 </span>
               </div>
-              <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 {shortcutStatus.message}
               </p>
               <div className="flex items-center gap-2 pt-1">
@@ -473,7 +536,7 @@ export function SettingsView({
                         setBusyShortcut(false);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950 text-xs font-medium"
+                    className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-sm transition-colors"
                   >
                     {busyShortcut ? "Registering..." : "Enable GNOME System Shortcut"}
                   </button>
@@ -490,18 +553,18 @@ export function SettingsView({
                         setBusyShortcut(false);
                       }
                     }}
-                    className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 text-xs text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
+                    className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-white/[0.1] text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/50 dark:hover:bg-white/[0.06] transition-colors"
                   >
                     Unregister Global Shortcuts
                   </button>
                 )}
               </div>
-              <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate">
+              <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
                 CLI trigger: {shortcutStatus.manual_cli_command}
               </p>
             </div>
 
-            <div className="divide-y divide-stone-100 dark:divide-stone-800">
+            <SettingsGroup title="Keybindings">
               <ShortcutRecorderRow
                 label="Capture Screen Text (Global)"
                 value={settings.shortcuts.capture}
@@ -526,80 +589,82 @@ export function SettingsView({
                 onSave={(v) => patchShortcut("toggle_settings", v)}
                 onRecordingChange={onRecordingChange}
               />
-            </div>
-            <p className="text-[11px] text-stone-400 dark:text-stone-500">
+            </SettingsGroup>
+            <p className="text-[11px] text-zinc-400 dark:text-zinc-500 px-1">
               Click any shortcut and press a modifier + key combination. Press Esc to cancel, or Backspace to disable.
             </p>
           </div>
         )}
 
         {tab === "privacy" && (
-          <div className="space-y-3">
-            <ToggleRow
-              id="notify-preview"
-              label="Include text snippet in desktop notifications"
-              description="Off by default so passwords or private captures never flash on screen."
-              checked={settings.notify_include_preview}
-              onChange={(v) => patch({ notify_include_preview: v })}
-            />
-            <ToggleRow
-              id="history-enabled"
-              label="Enable local OCR history (opt-in)"
-              description="Disabled by default. Stored strictly on your device (0600 permissions)."
-              checked={settings.history_enabled}
-              onChange={(v) => patch({ history_enabled: v })}
-            />
+          <div className="space-y-4">
+            <SettingsGroup title="Privacy & Retention">
+              <ToggleRow
+                id="notify-preview"
+                label="Include text snippet in desktop notifications"
+                description="Off by default so passwords or private captures never flash on screen."
+                checked={settings.notify_include_preview}
+                onChange={(v) => patch({ notify_include_preview: v })}
+              />
+              <ToggleRow
+                id="history-enabled"
+                label="Enable local OCR history (opt-in)"
+                description="Disabled by default. Stored strictly on your device (0600 permissions)."
+                checked={settings.history_enabled}
+                onChange={(v) => patch({ history_enabled: v })}
+              />
 
-            {settings.history_enabled && (
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label htmlFor="hist-max" className="block text-xs text-stone-600 dark:text-stone-400 mb-1">
-                    Max saved items
-                  </label>
-                  <input
-                    id="hist-max"
-                    type="number"
-                    min={5}
-                    max={200}
-                    value={settings.history_max_items}
-                    onChange={(e) => patch({ history_max_items: Number(e.target.value) || 25 })}
-                    className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950"
-                  />
+              {settings.history_enabled && (
+                <div className="grid grid-cols-2 gap-3 py-3">
+                  <div>
+                    <label htmlFor="hist-max" className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                      Max saved items
+                    </label>
+                    <input
+                      id="hist-max"
+                      type="number"
+                      min={5}
+                      max={200}
+                      value={settings.history_max_items}
+                      onChange={(e) => patch({ history_max_items: Number(e.target.value) || 25 })}
+                      className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1a1e29] text-zinc-800 dark:text-zinc-100"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="hist-days" className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                      Retention (days)
+                    </label>
+                    <input
+                      id="hist-days"
+                      type="number"
+                      min={1}
+                      max={90}
+                      value={settings.history_retention_days}
+                      onChange={(e) => patch({ history_retention_days: Number(e.target.value) || 7 })}
+                      className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-white/[0.1] bg-white dark:bg-[#1a1e29] text-zinc-800 dark:text-zinc-100"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="hist-days" className="block text-xs text-stone-600 dark:text-stone-400 mb-1">
-                    Retention (days)
-                  </label>
-                  <input
-                    id="hist-days"
-                    type="number"
-                    min={1}
-                    max={90}
-                    value={settings.history_retention_days}
-                    onChange={(e) => patch({ history_retention_days: Number(e.target.value) || 7 })}
-                    className="w-full text-xs px-2.5 py-1.5 rounded-lg border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950"
-                  />
-                </div>
-              </div>
-            )}
+              )}
 
-            <div className="pt-2 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between">
-              <div>
-                <p className="text-[13px] font-medium text-stone-800 dark:text-stone-200">
-                  Clear local OCR history
-                </p>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  Permanently removes saved history entries from disk.
-                </p>
+              <div className="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-medium text-zinc-800 dark:text-zinc-100">
+                    Clear local OCR history
+                  </p>
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                    Permanently removes saved history entries from disk.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClearHistory}
+                  className="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-500/30 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 transition-colors shrink-0"
+                >
+                  Clear All
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onClearHistory}
-                className="px-3 py-1.5 rounded-lg border border-red-300 dark:border-red-800 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
-              >
-                Clear All
-              </button>
-            </div>
+            </SettingsGroup>
           </div>
         )}
       </div>

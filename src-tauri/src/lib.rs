@@ -47,27 +47,67 @@ pub struct AppState {
 
 /// Show existing `main` WebView window, or lazily recreate it if it was destroyed
 /// for low-memory background tray mode (TS-018).
+/// Always dispatches onto the UI/GTK main thread and handles GNOME Wayland
+/// unminimize/raise reliably by remapping hidden/minimized surfaces.
 pub fn ensure_main_window(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-        return;
-    }
-
-    if let Some(win_cfg) = app.config().app.windows.first().cloned() {
-        match WebviewWindowBuilder::from_config(app, &win_cfg) {
-            Ok(builder) => match builder.build() {
-                Ok(win) => {
-                    let _ = win.show();
-                    let _ = win.set_focus();
-                    tracing::info!("Lazily recreated main WebView window from background tray");
+    let app_handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        if let Some(window) = app_handle.get_webview_window("main") {
+            #[cfg(target_os = "linux")]
+            {
+                let needs_remap = !window.is_visible().unwrap_or(false)
+                    || window.is_minimized().unwrap_or(false)
+                    || !window.is_focused().unwrap_or(false);
+                if needs_remap {
+                    // On GNOME Wayland, GTK3's deiconify (`unminimize`) is a no-op and
+                    // `set_focus` on a background/minimized window is ignored by Mutter.
+                    // Unmapping and remapping the `xdg_toplevel` preserves the WebView
+                    // while bringing TextShot immediately to the front.
+                    let _ = window.hide();
+                    let win_clone = window.clone();
+                    gtk::glib::timeout_add_local_once(
+                        std::time::Duration::from_millis(45),
+                        move || {
+                            use gtk::prelude::GtkWindowExt;
+                            let _ = win_clone.show();
+                            let _ = win_clone.unminimize();
+                            let _ = win_clone.set_focus();
+                            if let Ok(gtk_win) = win_clone.gtk_window() {
+                                gtk_win.present();
+                            }
+                        },
+                    );
+                    return;
                 }
-                Err(e) => tracing::error!("Failed to build main window: {}", e),
-            },
-            Err(e) => tracing::error!("Failed to read main window config: {}", e),
+            }
+
+            let _ = window.show();
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+            return;
         }
-    }
+
+        if let Some(win_cfg) = app_handle.config().app.windows.first().cloned() {
+            match WebviewWindowBuilder::from_config(&app_handle, &win_cfg) {
+                Ok(builder) => match builder.build() {
+                    Ok(win) => {
+                        let _ = win.show();
+                        let _ = win.set_focus();
+                        #[cfg(target_os = "linux")]
+                        if let Ok(gtk_win) = win.gtk_window() {
+                            use gtk::prelude::GtkWindowExt;
+                            gtk_win.present();
+                        }
+                        tracing::info!(
+                            "Lazily recreated main WebView window from background tray"
+                        );
+                    }
+                    Err(e) => tracing::error!("Failed to build main window: {}", e),
+                },
+                Err(e) => tracing::error!("Failed to read main window config: {}", e),
+            }
+        }
+    });
 }
 
 fn dispatch_cli_args(app: &AppHandle, args: &[String]) {

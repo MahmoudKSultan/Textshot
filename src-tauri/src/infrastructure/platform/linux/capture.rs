@@ -23,6 +23,80 @@ impl LinuxScreenCaptureProvider {
         None
     }
 
+    /// Fast 1-step GNOME Shell area capture via `/usr/bin/gnome-screenshot --area`.
+    ///
+    /// Why prefer this on non-sandboxed GNOME sessions when available?
+    /// - Uses GNOME Shell's official `org.gnome.Shell.Screenshot.SelectArea` + `ScreenshotArea`
+    ///   (single drag-and-release crosshair, no extra "Take Screenshot" confirmation click).
+    /// - Does NOT emit GNOME Shell's 4-second `"Screenshot captured"` banner, which otherwise
+    ///   blocks TextShot's clickable OCR notification in GNOME's MessageTray queue.
+    /// - Does NOT pollute `~/Pictures/Screenshots/`, `recently-used.xbel`, or overwrite the
+    ///   clipboard with the raw PNG before OCR finishes.
+    fn capture_via_gnome_area_fast() -> Result<Vec<u8>, PortalOutcome> {
+        let is_gnome = std::env::var("XDG_CURRENT_DESKTOP")
+            .unwrap_or_default()
+            .to_ascii_lowercase()
+            .contains("gnome");
+        let is_sandboxed =
+            std::env::var("FLATPAK_ID").is_ok() || std::env::var("SNAP").is_ok();
+        if !is_gnome || is_sandboxed {
+            return Err(PortalOutcome::Unavailable(
+                "Not a native GNOME host session".to_string(),
+            ));
+        }
+
+        let Some(bin) = Self::resolve_system_binary("gnome-screenshot") else {
+            return Err(PortalOutcome::Unavailable(
+                "gnome-screenshot not installed".to_string(),
+            ));
+        };
+
+        let runtime_dir = private_runtime_dir()
+            .map_err(|e| PortalOutcome::Unavailable(e.to_string()))?;
+        let tmp = tempfile::Builder::new()
+            .prefix("cap_gnome_")
+            .suffix(".png")
+            .tempfile_in(&runtime_dir)
+            .map_err(|e| PortalOutcome::Unavailable(format!("Temp file error: {}", e)))?;
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let _ = tmp
+                .as_file()
+                .set_permissions(fs::Permissions::from_mode(0o600));
+        }
+
+        let out_path = tmp.path().to_path_buf();
+        let out = Command::new(bin)
+            .arg("--area")
+            .arg(format!("--file={}", out_path.to_string_lossy()))
+            .output()
+            .map_err(|e| PortalOutcome::Unavailable(format!("gnome-screenshot spawn failed: {}", e)))?;
+
+        let bytes = fs::read(&out_path).unwrap_or_default();
+        if out.status.success() && bytes.len() > 32 {
+            return Ok(bytes);
+        }
+
+        let stderr = String::from_utf8_lossy(&out.stderr).to_string();
+        let lower = stderr.to_ascii_lowercase();
+        if lower.contains("all possible methods failed")
+            || lower.contains("unable to capture")
+            || lower.contains("unable to select area")
+            || lower.contains("cannot open display")
+            || lower.contains("permission denied")
+        {
+            return Err(PortalOutcome::Unavailable(format!(
+                "gnome-screenshot backend unavailable: {}",
+                stderr.trim()
+            )));
+        }
+
+        // Clean exit or Esc cancellation with no image written
+        Err(PortalOutcome::Cancelled)
+    }
+
     async fn capture_via_portal() -> Result<Vec<u8>, PortalOutcome> {
         use ashpd::desktop::screenshot::Screenshot;
         use ashpd::desktop::ResponseError;
@@ -188,6 +262,26 @@ enum PortalOutcome {
 #[async_trait]
 impl ScreenCaptureProvider for LinuxScreenCaptureProvider {
     async fn capture_interactive(&self) -> Result<Vec<u8>, AppError> {
+        // 1. On native GNOME sessions with `gnome-screenshot`, use GNOME Shell's 1-step
+        //    `SelectArea` + `ScreenshotArea` so capture is instant and GNOME's 4-second
+        //    "Screenshot captured" banner doesn't delay TextShot's clickable notification.
+        let fast_res = tokio::task::spawn_blocking(Self::capture_via_gnome_area_fast)
+            .await
+            .map_err(|e| AppError::Internal(format!("GNOME fast capture panicked: {}", e)))?;
+
+        match fast_res {
+            Ok(bytes) => {
+                tracing::info!(
+                    bytes = bytes.len(),
+                    "GNOME Shell fast area capture succeeded"
+                );
+                return Ok(bytes);
+            }
+            Err(PortalOutcome::Cancelled) => return Err(AppError::CaptureCancelled),
+            Err(PortalOutcome::PermissionDenied) | Err(PortalOutcome::Unavailable(_)) => {}
+        }
+
+        // 2. Standard XDG Desktop Screenshot Portal (Wayland GNOME 48+/KDE/Flatpak/etc.)
         match Self::capture_via_portal().await {
             Ok(bytes) => {
                 tracing::info!(
@@ -196,7 +290,7 @@ impl ScreenCaptureProvider for LinuxScreenCaptureProvider {
                 );
                 Ok(bytes)
             }
-            // CRITICAL FIX (TS-005): NEVER fall back to gnome-screenshot when user cancels portal!
+            // CRITICAL FIX (TS-005): NEVER fall back to CLI tools when user cancels portal!
             Err(PortalOutcome::Cancelled) => Err(AppError::CaptureCancelled),
             Err(PortalOutcome::PermissionDenied) => Err(AppError::PermissionDenied(
                 "Screenshot portal access was denied".to_string(),

@@ -80,7 +80,9 @@ pub fn spawn_background_capture(
 
         match finalize_outcome(&app, &state, res) {
             Ok(_) => {
-                if settings.open_window_after_capture {
+                let should_open = state.settings.read().open_window_after_capture;
+                if should_open {
+                    tracing::info!("Opening main window after background capture (setting enabled)");
                     crate::ensure_main_window(&app);
                 }
             }

@@ -368,9 +368,14 @@ export function CapturePanel() {
 
   const installedLangs = languages.filter((l) => l.installed);
 
+  const cycleTheme = () => {
+    const next = settings.theme === "dark" ? "light" : "dark";
+    void handleSaveSettings({ ...settings, theme: next });
+  };
+
   return (
     <div
-      className="flex flex-col gap-2.5 flex-1 min-h-0"
+      className="flex flex-col gap-3 flex-1 min-h-0"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDraggingFile(true);
@@ -380,11 +385,16 @@ export function CapturePanel() {
     >
       {/* Top Bar */}
       <header className="flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <h1 className="text-base font-semibold text-stone-900 dark:text-stone-100 tracking-tight">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m-4 12h2a2 2 0 002-2v-2M8 10h8M8 14h5" />
+            </svg>
+          </div>
+          <h1 className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
             TextShot
           </h1>
-          <span className="text-[11px] px-1.5 py-0.5 rounded bg-stone-200/70 dark:bg-stone-800 text-stone-600 dark:text-stone-400 font-mono">
+          <span className="text-[10.5px] px-1.5 py-0.5 rounded-md bg-zinc-200/75 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-400 font-mono">
             v{platform.app_version}
           </span>
         </div>
@@ -392,44 +402,72 @@ export function CapturePanel() {
         {/* Quick Controls + ≥32px accessible navigation icon buttons (TS-028) */}
         <div className="flex items-center gap-1.5">
           {view === "workspace" && (
-            <>
-              <select
-                aria-label="Quick OCR language"
-                value={settings.ocr_language}
-                onChange={(e) => void handleSaveSettings({ ...settings, ocr_language: e.target.value })}
-                className="h-8 text-xs px-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200"
-              >
-                <option value="auto">Auto</option>
-                {installedLangs.some((l) => l.code === "eng") &&
-                  installedLangs.some((l) => l.code === "ara") && (
-                    <option value="eng+ara">EN+AR</option>
-                  )}
-                {installedLangs.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.code.toUpperCase()}
-                  </option>
-                ))}
-              </select>
+            <div className="flex items-center gap-1.5 mr-0.5">
+              <div className="inline-flex items-center h-8 rounded-lg surface-card pl-2 pr-0.5">
+                <span className="text-[10.5px] font-medium text-zinc-400 dark:text-zinc-500 mr-1 select-none">
+                  Lang
+                </span>
+                <select
+                  aria-label="Quick OCR language"
+                  value={settings.ocr_language}
+                  onChange={(e) => void handleSaveSettings({ ...settings, ocr_language: e.target.value })}
+                  className="h-full text-xs font-medium bg-transparent text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer"
+                >
+                  <option value="auto">Auto</option>
+                  {installedLangs.some((l) => l.code === "eng") &&
+                    installedLangs.some((l) => l.code === "ara") && (
+                      <option value="eng+ara">EN+AR</option>
+                    )}
+                  {installedLangs.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.code.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-              <select
-                aria-label="Quick extraction mode"
-                value={settings.extraction_mode}
-                onChange={(e) =>
-                  void handleSaveSettings({
-                    ...settings,
-                    extraction_mode: e.target.value as ExtractionMode,
-                  })
-                }
-                className="h-8 text-xs px-2 rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200"
-              >
-                <option value="auto">Auto</option>
-                <option value="code">Code</option>
-                <option value="single_line">1-Line</option>
-                <option value="table">Table</option>
-                <option value="prose">Prose</option>
-              </select>
-            </>
+              <div className="inline-flex items-center h-8 rounded-lg surface-card pl-2 pr-0.5">
+                <span className="text-[10.5px] font-medium text-zinc-400 dark:text-zinc-500 mr-1 select-none">
+                  Mode
+                </span>
+                <select
+                  aria-label="Quick extraction mode"
+                  value={settings.extraction_mode}
+                  onChange={(e) =>
+                    void handleSaveSettings({
+                      ...settings,
+                      extraction_mode: e.target.value as ExtractionMode,
+                    })
+                  }
+                  className="h-full text-xs font-medium bg-transparent text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer"
+                >
+                  <option value="auto">Auto</option>
+                  <option value="code">Code</option>
+                  <option value="single_line">1-Line</option>
+                  <option value="table">Table</option>
+                  <option value="prose">Prose</option>
+                </select>
+              </div>
+            </div>
           )}
+
+          <button
+            type="button"
+            onClick={cycleTheme}
+            aria-label="Toggle color theme"
+            title={settings.theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          >
+            {settings.theme === "dark" ? (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            )}
+          </button>
 
           <button
             type="button"
@@ -437,15 +475,18 @@ export function CapturePanel() {
             aria-label="Open history"
             aria-pressed={view === "history"}
             title="Local OCR History"
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 ${
+            className={`relative w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               view === "history"
-                ? "bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950"
-                : "text-stone-500 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200"
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
+            {history.length > 0 && view !== "history" && (
+              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500" />
+            )}
           </button>
 
           <button
@@ -454,10 +495,10 @@ export function CapturePanel() {
             aria-label="Open help"
             aria-pressed={view === "help"}
             title="Help & Diagnostics"
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 ${
+            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               view === "help"
-                ? "bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950"
-                : "text-stone-500 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200"
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -472,10 +513,10 @@ export function CapturePanel() {
             aria-label="Open settings"
             aria-pressed={view === "settings"}
             title={`Settings (${settings.shortcuts.toggle_settings})`}
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-500 ${
+            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
               view === "settings"
-                ? "bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-950"
-                : "text-stone-500 dark:text-stone-400 hover:bg-stone-200/70 dark:hover:bg-stone-800"
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200"
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -561,6 +602,7 @@ export function CapturePanel() {
             error={error}
             showConfidence={settings.show_confidence}
             mode={settings.extraction_mode}
+            shortcutLabel={settings.shortcuts.capture}
             onCopy={copyText}
             onClear={() => {
               setText("");
@@ -579,8 +621,8 @@ export function CapturePanel() {
           />
 
           {/* Compact Footer Status Bar */}
-          <footer className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 px-0.5 shrink-0">
-            <div className="flex items-center gap-2">
+          <footer className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 px-1 shrink-0">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5">
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${
@@ -593,15 +635,20 @@ export function CapturePanel() {
                     : "Global shortcut inactive"}
                 </span>
               </span>
+              {settings.open_window_after_capture && (
+                <span className="px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-medium text-[10.5px]">
+                  Auto-open ON
+                </span>
+              )}
               {settings.additive_mode && (
-                <span className="px-1.5 py-0.2 rounded bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 font-medium">
+                <span className="px-1.5 py-0.5 rounded-md bg-zinc-200/80 dark:bg-white/[0.07] text-zinc-700 dark:text-zinc-300 font-medium text-[10.5px]">
                   Append ON
                 </span>
               )}
             </div>
-            <span>
+            <span className="tabular-nums">
               {settings.auto_copy ? "Auto-copy ON" : "Auto-copy OFF"}
-              {outcome ? ` · Last: ${outcome.timestamp}` : ""}
+              {outcome ? ` · ${outcome.timestamp}` : " · Offline OCR"}
             </span>
           </footer>
         </>
