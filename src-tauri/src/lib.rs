@@ -104,9 +104,7 @@ pub fn ensure_main_window(app: &AppHandle) {
                             use gtk::prelude::GtkWindowExt;
                             gtk_win.present();
                         }
-                        tracing::info!(
-                            "Lazily recreated main WebView window from background tray"
-                        );
+                        tracing::info!("Lazily recreated main WebView window from background tray");
                     }
                     Err(e) => tracing::error!("Failed to build main window: {}", e),
                 },

@@ -380,11 +380,11 @@ export function CapturePanel() {
       {/* Top Bar */}
       <header className="flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-sm shadow-indigo-500/25 shrink-0">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V6a2 2 0 012-2h2M4 16v2a2 2 0 002 2h2m8-16h2a2 2 0 012 2v2m-4 12h2a2 2 0 002-2v-2M8 10h8M8 14h5" />
-            </svg>
-          </div>
+          <img
+            src="/favicon.svg"
+            alt=""
+            className="w-7 h-7 rounded-lg shadow-sm shrink-0"
+          />
           <h1 className="text-[15px] font-semibold text-zinc-900 dark:text-zinc-100 tracking-tight">
             TextShot
           </h1>

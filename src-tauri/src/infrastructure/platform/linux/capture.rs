@@ -37,8 +37,7 @@ impl LinuxScreenCaptureProvider {
             .unwrap_or_default()
             .to_ascii_lowercase()
             .contains("gnome");
-        let is_sandboxed =
-            std::env::var("FLATPAK_ID").is_ok() || std::env::var("SNAP").is_ok();
+        let is_sandboxed = std::env::var("FLATPAK_ID").is_ok() || std::env::var("SNAP").is_ok();
         if !is_gnome || is_sandboxed {
             return Err(PortalOutcome::Unavailable(
                 "Not a native GNOME host session".to_string(),
@@ -51,8 +50,8 @@ impl LinuxScreenCaptureProvider {
             ));
         };
 
-        let runtime_dir = private_runtime_dir()
-            .map_err(|e| PortalOutcome::Unavailable(e.to_string()))?;
+        let runtime_dir =
+            private_runtime_dir().map_err(|e| PortalOutcome::Unavailable(e.to_string()))?;
         let tmp = tempfile::Builder::new()
             .prefix("cap_gnome_")
             .suffix(".png")
@@ -72,7 +71,9 @@ impl LinuxScreenCaptureProvider {
             .arg("--area")
             .arg(format!("--file={}", out_path.to_string_lossy()))
             .output()
-            .map_err(|e| PortalOutcome::Unavailable(format!("gnome-screenshot spawn failed: {}", e)))?;
+            .map_err(|e| {
+                PortalOutcome::Unavailable(format!("gnome-screenshot spawn failed: {}", e))
+            })?;
 
         let bytes = fs::read(&out_path).unwrap_or_default();
         if out.status.success() && bytes.len() > 32 {

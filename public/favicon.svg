@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="52%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#7C3AED" />
+    </linearGradient>
+    <radialGradient id="top-sheen" cx="160" cy="112" r="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="scan-accent" x1="152" y1="316" x2="318" y2="316" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#67E8F9" />
+      <stop offset="100%" stop-color="#E0F2FE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle background -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg-grad)" />
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#top-sheen)" />
+  <rect x="28" y="28" width="456" height="456" rx="108" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="8" />
+
+  <!-- Subtle dark shadow under glyph for crisp depth -->
+  <g opacity="0.18" transform="translate(0, 8)">
+    <!-- Viewfinder brackets -->
+    <path d="M108 184V140C108 122.327 122.327 108 140 108H184" stroke="#0F172A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M328 108H372C389.673 108 404 122.327 404 140V184" stroke="#0F172A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M108 328V372C108 389.673 122.327 404 140 404H184" stroke="#0F172A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M328 404H372C389.673 404 404 389.673 404 372V328" stroke="#0F172A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Text lines -->
+    <rect x="164" y="182" width="184" height="28" rx="14" fill="#0F172A" />
+    <rect x="164" y="242" width="184" height="28" rx="14" fill="#0F172A" />
+    <rect x="164" y="302" width="118" height="28" rx="14" fill="#0F172A" />
+    <circle cx="332" cy="316" r="16" fill="#0F172A" />
+  </g>
+
+  <!-- Viewfinder brackets -->
+  <path d="M108 184V140C108 122.327 122.327 108 140 108H184" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M328 108H372C389.673 108 404 122.327 404 140V184" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M108 328V372C108 389.673 122.327 404 140 404H184" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M328 404H372C389.673 404 404 389.673 404 372V328" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Extracted text bars + luminous scan cursor dot -->
+  <rect x="164" y="182" width="184" height="28" rx="14" fill="#FFFFFF" />
+  <rect x="164" y="242" width="184" height="28" rx="14" fill="#FFFFFF" fill-opacity="0.92" />
+  <rect x="164" y="302" width="118" height="28" rx="14" fill="url(#scan-accent)" />
+  <circle cx="332" cy="316" r="16" fill="#67E8F9" />
+</svg>
