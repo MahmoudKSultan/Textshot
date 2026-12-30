@@ -1,7 +1,8 @@
 {
-
+  "$schema": "https://schema.tauri.app/config/2",
   "productName": "textshot",
-  "version": "0.1.3",
+  "mainBinaryName": "textshot",
+  "version": "0.2.0",
   "identifier": "com.textshot.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -10,11 +11,17 @@
     "beforeBuildCommand": "npm run build"
   },
   "app": {
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost data: blob:; font-src 'self' data:; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    },
     "windows": [
       {
+        "label": "main",
         "title": "TextShot",
-        "width": 640,
-        "height": 520,
+        "width": 680,
+        "height": 580,
+        "minWidth": 520,
+        "minHeight": 460,
         "resizable": true,
         "fullscreen": false,
         "decorations": true
@@ -23,7 +30,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["deb", "appimage"],
+    "targets": ["deb", "rpm", "appimage", "msi", "nsis", "dmg"],
+    "publisher": "Mahmoud Abu Sultan",
+    "shortDescription": "Fast, offline screen-to-text OCR desktop utility",
+    "longDescription": "TextShot lets you capture any region of your screen via a global keyboard shortcut, extract text locally using offline OCR with strong English, Arabic, and programming code accuracy, and copy it directly to your clipboard.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -32,7 +42,24 @@
     "category": "Utility",
     "linux": {
       "deb": {
-        "depends": ["tesseract-ocr", "tesseract-ocr-eng", "tesseract-ocr-ara", "tesseract-ocr-fra", "tesseract-ocr-spa", "gnome-screenshot"]
+        "depends": [
+          "tesseract-ocr",
+          "tesseract-ocr-eng"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "tesseract",
+          "tesseract-langpack-eng"
+        ]
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.3"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
       }
     }
   },
