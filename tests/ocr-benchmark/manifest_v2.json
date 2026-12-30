@@ -1,0 +1,302 @@
+[
+  {
+    "id": "01_english_prose",
+    "file": "fixtures/01_english_prose.png",
+    "category": "English text",
+    "expected_lang": "eng",
+    "ground_truth": "TextShot captures any selected region of your screen, extracts the text using offline optical character recognition, and copies the result directly to your system clipboard without interrupting your workflow.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "02_arabic_prose",
+    "file": "fixtures/02_arabic_prose.png",
+    "category": "Arabic text",
+    "expected_lang": "ara",
+    "ground_truth": "يتيح تطبيق التقاط النصوص استخراج الكتابة العربية بدقة عالية من أي منطقة على الشاشة\nونسخها تلقائيا إلى الحافظة دون الحاجة إلى الاتصال بالإنترنت.",
+    "lang_group": "arabic_pure",
+    "mode": "prose",
+    "held_out": false
+  },
+  {
+    "id": "03_mixed_arabic_english",
+    "file": "fixtures/03_mixed_arabic_english.png",
+    "category": "Mixed Arabic and English",
+    "expected_lang": "eng+ara",
+    "ground_truth": "مشروع TextShot يدعم نظام Linux و Windows و macOS.\nالإصدار الحالي هو v0.1.3 ويستخدم محرك Tesseract OCR.",
+    "lang_group": "arabic_mixed",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "04_programming_code_light",
+    "file": "fixtures/04_programming_code_light.png",
+    "category": "Programming code (light)",
+    "expected_lang": "eng",
+    "ground_truth": "pub fn normalize_text(input: &str) -> String {\n    let mut lines: Vec<&str> = Vec::new();\n    for line in input.lines() {\n        if !line.trim().is_empty() {\n            lines.push(line.trim_end());\n        }\n    }\n    lines.join(\"\\n\")\n}",
+    "lang_group": "english",
+    "mode": "code",
+    "held_out": false
+  },
+  {
+    "id": "05_programming_code_dark",
+    "file": "fixtures/05_programming_code_dark.png",
+    "category": "Programming code (dark)",
+    "expected_lang": "eng",
+    "ground_truth": "async function captureRegion(lang: string): Promise<OcrResult> {\n  const res = await invoke<OcrResult>(\"capture_screen\", { lang });\n  if (res.confidence < 70 || res.text.length === 0) {\n    throw new Error(`Low confidence: ${res.confidence}%`);\n  }\n  return res;\n}",
+    "lang_group": "english",
+    "mode": "code",
+    "held_out": false
+  },
+  {
+    "id": "06_terminal_output",
+    "file": "fixtures/06_terminal_output.png",
+    "category": "Terminal output",
+    "expected_lang": "eng",
+    "ground_truth": "$ cargo test --release\n   Compiling textshot v0.1.3 (/home/user/projects/textshot/src-tauri)\n    Finished `release` profile [optimized] target(s) in 14.28s\n     Running unittests src/lib.rs\ntest result: ok. 24 passed; 0 failed; 0 ignored; 0 measured",
+    "lang_group": "english",
+    "mode": "code",
+    "held_out": false
+  },
+  {
+    "id": "07_numbers_math",
+    "file": "fixtures/07_numbers_math.png",
+    "category": "Numbers and mathematical symbols",
+    "expected_lang": "eng",
+    "ground_truth": "Invoice #2026-08491 | Total: $1,429.75 (Tax: 14.5%)\nFormula: f(x) = 3x^2 - 5x + 12 >= 0\nMetrics: CER = 0.023, WER = 0.041, Latency = 185ms +/- 12ms\nRange: [0.00, 100.00] != NaN | Ratio: 16:9 (2560x1440)",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "08_urls_emails",
+    "file": "fixtures/08_urls_emails.png",
+    "category": "URLs and email addresses",
+    "expected_lang": "eng",
+    "ground_truth": "Repository: https://github.com/MahmoudKSultan/textshot/releases/tag/v0.1.3\nAPI Endpoint: https://api.example-service.dev:8443/v2/ocr?lang=eng&mode=fast\nContact: support_team+ocr@textshot-app.org\nToken ID: 9f84c2a1-7e3b-4d09-b612-8a4f0e12d3c5",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "09_table_structured",
+    "file": "fixtures/09_table_structured.png",
+    "category": "Tables and structured text",
+    "expected_lang": "eng",
+    "ground_truth": "Engine          Platform        Size      Latency   Accuracy\nTesseract 5     Cross-platform  19 MB     420 ms    89.4%\nRapidOCR ONNX   Cross-platform  24 MB     180 ms    96.8%\nApple Vision    macOS           0 MB      95 ms     98.2%\nWindows OCR     Windows 10/11   0 MB      110 ms    95.6%",
+    "lang_group": "english",
+    "mode": "table",
+    "held_out": false
+  },
+  {
+    "id": "10_small_font",
+    "file": "fixtures/10_small_font.png",
+    "category": "Small fonts (10px)",
+    "expected_lang": "eng",
+    "ground_truth": "Status: Ready | Scale: 1.0x | Shortcut: Ctrl+Shift+2 | Clipboard: Synced\nWarning: Low resolution text below 10px requires 2x-3x upscaling before OCR.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "11_low_resolution",
+    "file": "fixtures/11_low_resolution.png",
+    "category": "Low-resolution image",
+    "expected_lang": "eng",
+    "ground_truth": "Low resolution screenshots often occur on remote desktops,\nvideo calls, or compressed documentation images.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "12_blurry_screenshot",
+    "file": "fixtures/12_blurry_screenshot.png",
+    "category": "Blurry screenshot",
+    "expected_lang": "eng",
+    "ground_truth": "Fractional display scaling or video compression can introduce\nGaussian blur that degrades character edges during recognition.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "13_dark_mode_ui",
+    "file": "fixtures/13_dark_mode_ui.png",
+    "category": "Dark-mode interface",
+    "expected_lang": "eng",
+    "ground_truth": "Global Keyboard Shortcuts\nPress Ctrl+Shift+S from any window to capture a screen region.\nExtracted text is copied automatically to your clipboard.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "14_light_mode_ui",
+    "file": "fixtures/14_light_mode_ui.png",
+    "category": "Light-mode interface",
+    "expected_lang": "eng",
+    "ground_truth": "Settings Overview\nAuto-copy to clipboard: Enabled\nShow confidence score: Enabled\nLaunch at system startup: Disabled",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "15_colored_background",
+    "file": "fixtures/15_colored_background.png",
+    "category": "Colored backgrounds",
+    "expected_lang": "eng",
+    "ground_truth": "INFO: Capture completed in 215 milliseconds.\nWARNING: Wayland GlobalShortcuts portal unavailable on GNOME 46.\nERROR: Tesseract language pack 'deu' is not installed.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "16_low_contrast",
+    "file": "fixtures/16_low_contrast.png",
+    "category": "Low-contrast text",
+    "expected_lang": "eng",
+    "ground_truth": "Muted placeholder text and subtle secondary captions\nfrequently fail OCR without contrast normalization.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "17_serif_mixed_styles",
+    "file": "fixtures/17_serif_mixed_styles.png",
+    "category": "Different font families (Serif/Bold)",
+    "expected_lang": "eng",
+    "ground_truth": "Typography Evaluation\nSerif typefaces such as DejaVu Serif, combined with bold headings\nand editorial layouts, appear frequently in PDFs and articles.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "18_multiline_document",
+    "file": "fixtures/18_multiline_document.png",
+    "category": "Multiline structured text",
+    "expected_lang": "eng",
+    "ground_truth": "Release Checklist v0.2.0\n1. Verify Wayland and X11 global shortcuts.\n2. Confirm clipboard persistence after window hide.\n3. Run automated OCR regression suite (CER < 3%).\n4. Sign and notarize macOS and Windows installers.",
+    "lang_group": "english",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "19_rtl_bidi_complex",
+    "file": "fixtures/19_rtl_bidi_complex.png",
+    "category": "RTL and bidirectional text",
+    "expected_lang": "eng+ara",
+    "ground_truth": "تم اختبار النسخة 2.4.1 بتاريخ 2026-12-30 على شاشة 2560x1440.\nالرابط الرسمي: https://example.org/docs وتكلفة التشغيل 0 دولار.",
+    "lang_group": "arabic_mixed",
+    "mode": "auto",
+    "held_out": false
+  },
+  {
+    "id": "20_arabic_dark_mode",
+    "file": "fixtures/20_arabic_dark_mode.png",
+    "category": "Arabic dark mode",
+    "expected_lang": "ara",
+    "ground_truth": "مرحبا بك في تطبيق استخراج النصوص الفوري.\nاضغط على الاختصار المخصص لتحديد أي جزء من الشاشة.",
+    "lang_group": "arabic_pure",
+    "mode": "prose",
+    "held_out": false
+  },
+  {
+    "id": "21_arabic_ui_settings",
+    "file": "fixtures_v2/21_arabic_ui_settings.png",
+    "category": "Arabic UI settings",
+    "lang_group": "arabic_pure",
+    "expected_lang": "ara",
+    "mode": "auto",
+    "held_out": true,
+    "ground_truth": "إعدادات التطبيق العامة\nنسخ النص تلقائيا إلى الحافظة: مفعل\nإخفاء النافذة عند الالتقاط: مفعل\nتشغيل التطبيق مع بدء النظام: معطل"
+  },
+  {
+    "id": "22_arabic_kufi_heading",
+    "file": "fixtures_v2/22_arabic_kufi_heading.png",
+    "category": "Arabic Kufi font",
+    "lang_group": "arabic_pure",
+    "expected_lang": "ara",
+    "mode": "prose",
+    "held_out": true,
+    "ground_truth": "تقرير جودة التعرف الضوئي على الحروف\nتم تحسين دقة القراءة للغة العربية باستخدام النماذج عالية الدقة."
+  },
+  {
+    "id": "23_arabic_numbers_invoice",
+    "file": "fixtures_v2/23_arabic_numbers_invoice.png",
+    "category": "Arabic invoice & numbers",
+    "lang_group": "arabic_mixed",
+    "expected_lang": "eng+ara",
+    "mode": "auto",
+    "held_out": true,
+    "ground_truth": "رقم الفاتورة: 2026-9045\nالمبلغ الإجمالي: 1,250.50 ريال\nنسبة الضريبة: 15% والحالة: مدفوعة"
+  },
+  {
+    "id": "24_arabic_english_cli_docs",
+    "file": "fixtures_v2/24_arabic_english_cli_docs.png",
+    "category": "Mixed Arabic/English technical docs",
+    "lang_group": "arabic_mixed",
+    "expected_lang": "eng+ara",
+    "mode": "auto",
+    "held_out": true,
+    "ground_truth": "لتشغيل الاختبارات الآلية استخدم الأمر cargo test --release في الطرفية.\nيدعم التطبيق اختصارات Ctrl+Shift+2 على نظام Ubuntu 24.04 Wayland."
+  },
+  {
+    "id": "25_arabic_dark_notification",
+    "file": "fixtures_v2/25_arabic_dark_notification.png",
+    "category": "Arabic dark-mode alert",
+    "lang_group": "arabic_pure",
+    "expected_lang": "ara",
+    "mode": "auto",
+    "held_out": true,
+    "ground_truth": "تم نسخ النص المستخرج بنجاح إلى الحافظة.\nيمكنك لصقه مباشرة داخل أي برنامج آخر."
+  },
+  {
+    "id": "26_mixed_arabic_email_url",
+    "file": "fixtures_v2/26_mixed_arabic_email_url.png",
+    "category": "Mixed Arabic/English contact card",
+    "lang_group": "arabic_mixed",
+    "expected_lang": "eng+ara",
+    "mode": "auto",
+    "held_out": true,
+    "ground_truth": "البريد الإلكتروني للدعم: help@textshot.dev\nالموقع الرسمي: https://textshot.dev/download"
+  },
+  {
+    "id": "27_heldout_python_indent",
+    "file": "fixtures_v2/27_heldout_python_indent.png",
+    "category": "Held-out Python code (indentation)",
+    "lang_group": "english",
+    "expected_lang": "eng",
+    "mode": "code",
+    "held_out": true,
+    "ground_truth": "def compute_cer(reference: str, hypothesis: str) -> float:\n    if not reference:\n        return 0.0\n    distance = levenshtein(reference, hypothesis)\n    return round(distance / len(reference), 4)"
+  },
+  {
+    "id": "28_heldout_json_config",
+    "file": "fixtures_v2/28_heldout_json_config.png",
+    "category": "Held-out JSON config (dark)",
+    "lang_group": "english",
+    "expected_lang": "eng",
+    "mode": "code",
+    "held_out": true,
+    "ground_truth": "{\n  \"ocr_language\": \"auto\",\n  \"extraction_mode\": \"code\",\n  \"auto_copy\": true,\n  \"close_to_tray\": true\n}"
+  },
+  {
+    "id": "29_heldout_git_diff_terminal",
+    "file": "fixtures_v2/29_heldout_git_diff_terminal.png",
+    "category": "Held-out terminal log",
+    "lang_group": "english",
+    "expected_lang": "eng",
+    "mode": "code",
+    "held_out": true,
+    "ground_truth": "$ git status -sb\n## feat/v1-implementation-program\n M src-tauri/Cargo.toml\n M src-tauri/src/lib.rs\n?? docs/implementation/TRACKER.md"
+  },
+  {
+    "id": "30_heldout_wrapped_paragraph",
+    "file": "fixtures_v2/30_heldout_wrapped_paragraph.png",
+    "category": "Held-out wrapped prose (Single-Line test)",
+    "lang_group": "english",
+    "expected_lang": "eng",
+    "mode": "prose",
+    "held_out": true,
+    "ground_truth": "Offline desktop OCR tools must never silently transmit\nscreenshots or extracted credentials over the network.\nAll processing stays strictly on the user's machine."
+  }
+]
