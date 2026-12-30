@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Default capabilities for textshot","local":true,"windows":["main"],"permissions":["core:default","clipboard-manager:default"]}}
+{"default":{"identifier":"default","description":"Minimal least-privilege capabilities for TextShot main window","local":true,"windows":["main"],"permissions":["core:default","clipboard-manager:allow-write-text","clipboard-manager:allow-read-text","clipboard-manager:allow-read-image","notification:default","autostart:default","dialog:allow-open"]}}
