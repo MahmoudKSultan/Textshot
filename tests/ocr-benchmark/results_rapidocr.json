@@ -1,0 +1,165 @@
+{
+  "init_ms": 117.7,
+  "rows": [
+    {
+      "id": "01_english_prose",
+      "cer": 0.125,
+      "wer": 1.0,
+      "ms": 2194.4,
+      "exact_ws": false,
+      "pred": "TextShotcapturesanyselectedregionofyourscreen,extractsthetextusing \n off"
+    },
+    {
+      "id": "02_arabic_prose",
+      "cer": 0.8881,
+      "wer": 1.0,
+      "ms": 1537.0,
+      "exact_ws": false,
+      "pred": "ala \n \"bio \n sl ce aglh u aiaell alsl a \n ogobl \n .b \n CL aylll cg bell \n  ll lug"
+    },
+    {
+      "id": "03_mixed_arabic_english",
+      "cer": 0.8529,
+      "wer": 0.9412,
+      "ms": 1101.5,
+      "exact_ws": false,
+      "pred": ".macOS g Windows g Linux plbi pcy TextShot &9yo \n .Tesseract OCR o 2iug "
+    },
+    {
+      "id": "04_programming_code_light",
+      "cer": 0.0928,
+      "wer": 0.6538,
+      "ms": 1635.7,
+      "exact_ws": false,
+      "pred": "pub fn normalize_text(input:&str）-> String { \n letmutlines:Vec<&str>=Vec"
+    },
+    {
+      "id": "05_programming_code_dark",
+      "cer": 0.0873,
+      "wer": 0.5938,
+      "ms": 1786.3,
+      "exact_ws": false,
+      "pred": "async function captureRegion(lang:string):Promise<OcrResult> \n const res"
+    },
+    {
+      "id": "06_terminal_output",
+      "cer": 0.1055,
+      "wer": 0.8621,
+      "ms": 2204.0,
+      "exact_ws": false,
+      "pred": "cargo \n 0test--release \n Compilingtextshotv0.1.3(/home/user/projects/texts"
+    },
+    {
+      "id": "07_numbers_math",
+      "cer": 0.3911,
+      "wer": 1.0,
+      "ms": 1627.2,
+      "exact_ws": false,
+      "pred": "Formula:f（x)=3x^2-5x+12>=0 \n Metrics:CER =0.023,WER=0.041,Latency=185ms "
+    },
+    {
+      "id": "08_urls_emails",
+      "cer": 0.029,
+      "wer": 1.0,
+      "ms": 2652.5,
+      "exact_ws": false,
+      "pred": "Repository:https://github.com/MahmoudKSultan/textshot/releases/tag/v0."
+    },
+    {
+      "id": "09_table_structured",
+      "cer": 0.0616,
+      "wer": 0.4737,
+      "ms": 1665.9,
+      "exact_ws": false,
+      "pred": "Engine \n Platform \n Size \n Latency \n Accuracy \n Tesseract5 \n Cross-platform \n 19MB \n 4"
+    },
+    {
+      "id": "10_small_font",
+      "cer": 0.0738,
+      "wer": 0.5,
+      "ms": 1534.6,
+      "exact_ws": false,
+      "pred": "Status:ReadyScale:1.0x|Shortcut: Ctrl+Shift+2Clipboard:Synced \n Warning:"
+    },
+    {
+      "id": "11_low_resolution",
+      "cer": 0.0,
+      "wer": 0.0,
+      "ms": 1364.6,
+      "exact_ws": true,
+      "pred": "Low resolution screenshots often occur on remote desktops, \n video calls"
+    },
+    {
+      "id": "12_blurry_screenshot",
+      "cer": 0.112,
+      "wer": 1.0,
+      "ms": 1744.4,
+      "exact_ws": false,
+      "pred": "Fractionaldisplayscalingorvideocompressioncanintroduce \n Gaussianblurtha"
+    },
+    {
+      "id": "13_dark_mode_ui",
+      "cer": 0.4452,
+      "wer": 0.619,
+      "ms": 1931.5,
+      "exact_ws": false,
+      "pred": "GlobalKeyboardShortcuts \n Extracted text is copied automatically to your"
+    },
+    {
+      "id": "14_light_mode_ui",
+      "cer": 0.0957,
+      "wer": 1.0,
+      "ms": 1315.0,
+      "exact_ws": false,
+      "pred": "SettingsOverview \n Auto-copytoclipboard:Enabled \n Showconfidencescore:Enab"
+    },
+    {
+      "id": "15_colored_background",
+      "cer": 0.0061,
+      "wer": 0.0455,
+      "ms": 1203.1,
+      "exact_ws": false,
+      "pred": "INFO: Capture completed in 215 milliseconds. \n WARNING: Wayland GlobalSh"
+    },
+    {
+      "id": "16_low_contrast",
+      "cer": 0.0385,
+      "wer": 0.3846,
+      "ms": 1549.7,
+      "exact_ws": false,
+      "pred": "Mutedplaceholder textand subtle secondary captions \n frequently fail ocR"
+    },
+    {
+      "id": "17_serif_mixed_styles",
+      "cer": 0.0133,
+      "wer": 0.1905,
+      "ms": 1428.1,
+      "exact_ws": false,
+      "pred": "TypographyEvaluation \n Serif typefaces such asDejaVu Serif, combined wit"
+    },
+    {
+      "id": "18_multiline_document",
+      "cer": 0.1312,
+      "wer": 1.0,
+      "ms": 1847.2,
+      "exact_ws": false,
+      "pred": "ReleaseChecklistv0.2.0 \n 1.VerifyWaylandandX11globalshortcuts. \n 2.Confirm"
+    },
+    {
+      "id": "19_rtl_bidi_complex",
+      "cer": 0.8065,
+      "wer": 1.0,
+      "ms": 811.0,
+      "exact_ws": false,
+      "pred": ".2560x1440 a le 30-12-2026  2.4.1  l  \n Irirq ir: soop/buo'aidwexa//sdny"
+    },
+    {
+      "id": "20_arabic_dark_mode",
+      "cer": 0.9,
+      "wer": 1.0,
+      "ms": 1691.4,
+      "exact_ws": false,
+      "pred": "·géogl \n 3 \n .bi \n .aalal o sj? \n si \n 31\" \n Lbeol"
+    }
+  ]
+}

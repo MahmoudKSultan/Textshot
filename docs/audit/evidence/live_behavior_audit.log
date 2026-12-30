@@ -1,0 +1,14 @@
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+[2m2026-12-30T06:08:44.617601Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::capture::screenshots_provider[0m[2m:[0m Initializing ScreenshotsCaptureProvider (portal)
+[2m2026-12-30T06:08:44.617625Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::ocr::tesseract_provider[0m[2m:[0m Initializing TesseractOCRProvider (lang=eng+ara+fra+spa)
+[2m2026-12-30T06:08:44.617627Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::capture::screenshots_provider[0m[2m:[0m Attempting interactive screen capture
+[2m2026-12-30T06:08:44.617629Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::capture::screenshots_provider[0m[2m:[0m Creating dedicated tokio runtime for ashpd portal
+libEGL warning: DRI3 error: Could not get DRI3 device
+libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+[2m2026-12-30T06:08:52.236053Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::capture::screenshots_provider[0m[2m:[0m Initializing ScreenshotsCaptureProvider (portal)
+[2m2026-12-30T06:08:52.236075Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::ocr::tesseract_provider[0m[2m:[0m Initializing TesseractOCRProvider (lang=eng+ara+fra+spa)
+[2m2026-12-30T06:08:52.236082Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::capture::screenshots_provider[0m[2m:[0m Attempting interactive screen capture
+[2m2026-12-30T06:08:52.236085Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::capture::screenshots_provider[0m[2m:[0m Creating dedicated tokio runtime for ashpd portal
