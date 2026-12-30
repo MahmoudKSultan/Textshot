@@ -1,4 +1,5 @@
-pub mod ocr;
-pub mod capture;
+pub mod autostart;
 pub mod clipboard;
-pub mod persistence;
+pub mod notifications;
+pub mod ocr;
+pub mod platform;
