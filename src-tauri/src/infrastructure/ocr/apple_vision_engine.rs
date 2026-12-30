@@ -76,23 +76,25 @@ impl OcrEngine for AppleVisionEngine {
                 .into_iter()
                 .map(NSString::from_str)
                 .collect();
-            let lang_array = NSArray::from_retained_slice(&lang_strings);
+            let lang_array = NSArray::from_id_slice(&lang_strings);
             request.setRecognitionLanguages(&lang_array);
 
             let req_as_base: Retained<VNRequest> =
                 Retained::into_super(Retained::into_super(request.clone()));
-            let requests = NSArray::from_retained_slice(&[req_as_base]);
+            let requests = NSArray::from_id_slice(&[req_as_base]);
 
             handler
                 .performRequests_error(&requests)
                 .map_err(|e| AppError::OcrFailed(format!("Apple Vision failed: {:?}", e)))?;
 
-            let mut lines = Vec::new();
+            let mut lines: Vec<String> = Vec::new();
             let mut conf_sum = 0.0f64;
             let mut conf_count = 0usize;
 
             if let Some(results) = request.results() {
-                for obs in results.iter() {
+                let count = results.count();
+                for idx in 0..count {
+                    let obs = results.objectAtIndex(idx);
                     let candidates = obs.topCandidates(1);
                     if let Some(best) = candidates.firstObject() {
                         lines.push(best.string().to_string());

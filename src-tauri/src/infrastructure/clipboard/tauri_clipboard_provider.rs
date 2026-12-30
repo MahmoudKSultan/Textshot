@@ -1,6 +1,6 @@
 use crate::application::interfaces::clipboard_provider::ClipboardProvider;
 use crate::shared::errors::AppError;
-use image::{DynamicImage, RgbImage, RgbaImage};
+use image::{DynamicImage, RgbaImage};
 use tauri::AppHandle;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
@@ -51,7 +51,7 @@ impl TauriClipboardProvider {
                                 tight.extend_from_slice(&raw[row_start..row_end]);
                             }
                         }
-                        RgbImage::from_raw(w, h, tight).map(DynamicImage::ImageRgb8)
+                        image::RgbImage::from_raw(w, h, tight).map(DynamicImage::ImageRgb8)
                     } else {
                         None
                     }
