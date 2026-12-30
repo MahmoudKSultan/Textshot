@@ -1,6 +1,7 @@
-import { useState, useCallback, useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { ShortcutBindings } from "@/shared/types/ipc";
 
-export interface Shortcut {
+export interface ParsedShortcut {
   key: string;
   ctrl: boolean;
   shift: boolean;
@@ -8,74 +9,127 @@ export interface Shortcut {
   meta: boolean;
 }
 
-export type Action = "capture" | "settings";
+export function parseShortcut(binding: string): ParsedShortcut | null {
+  const parts = binding
+    .split("+")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return null;
 
-const STORAGE_KEY = "textshot-shortcuts";
+  let ctrl = false;
+  let shift = false;
+  let alt = false;
+  let meta = false;
 
-const DEFAULTS: Record<Action, Shortcut> = {
-  capture: { key: "Enter", ctrl: true, shift: false, alt: false, meta: false },
-  settings: { key: ",", ctrl: true, shift: false, alt: false, meta: false },
-};
+  for (let i = 0; i < parts.length - 1; i++) {
+    const mod = parts[i].toLowerCase();
+    if (mod === "ctrl" || mod === "control" || mod === "commandorcontrol") ctrl = true;
+    else if (mod === "shift") shift = true;
+    else if (mod === "alt") alt = true;
+    else if (mod === "meta" || mod === "super" || mod === "command" || mod === "cmd") meta = true;
+  }
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as Record<Action, Shortcut>;
-  } catch { /* ignore */ }
-  return { ...DEFAULTS };
+  const rawKey = parts[parts.length - 1];
+  return { key: rawKey.toLowerCase(), ctrl, shift, alt, meta };
 }
 
-export function formatShortcut(s: Shortcut): string {
+export function formatKeyboardEvent(e: KeyboardEvent): string | null {
+  const ignored = new Set(["Control", "Shift", "Alt", "Meta", "CapsLock", "Tab"]);
+  if (ignored.has(e.key)) return null;
+  if (!e.ctrlKey && !e.altKey && !e.metaKey) return null;
+
   const parts: string[] = [];
-  if (s.ctrl) parts.push("Ctrl");
-  if (s.shift) parts.push("Shift");
-  if (s.alt) parts.push("Alt");
-  if (s.meta) parts.push("Meta");
-  parts.push(s.key.length === 1 ? s.key.toUpperCase() : s.key);
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.shiftKey) parts.push("Shift");
+  if (e.altKey) parts.push("Alt");
+  if (e.metaKey) parts.push("Super");
+
+  // Use e.code for digit keys so Shift+2 records "2" instead of "@"
+  let keyLabel = e.key;
+  if (e.code.startsWith("Digit")) {
+    keyLabel = e.code.slice(5);
+  } else if (e.code.startsWith("Key")) {
+    keyLabel = e.code.slice(3).toUpperCase();
+  } else if (e.key === " ") {
+    keyLabel = "Space";
+  } else if (e.key.length === 1) {
+    keyLabel = e.key.toUpperCase();
+  }
+
+  parts.push(keyLabel);
   return parts.join("+");
 }
 
-function matchEvent(e: KeyboardEvent, s: Shortcut): boolean {
+export function matchesShortcut(e: KeyboardEvent, binding: string): boolean {
+  const parsed = parseShortcut(binding);
+  if (!parsed) return false;
+
+  const eventKey = e.code.startsWith("Digit")
+    ? e.code.slice(5).toLowerCase()
+    : e.code.startsWith("Key")
+      ? e.code.slice(3).toLowerCase()
+      : e.key.toLowerCase();
+
   return (
-    e.key === s.key &&
-    e.ctrlKey === s.ctrl &&
-    e.shiftKey === s.shift &&
-    e.altKey === s.alt &&
-    e.metaKey === s.meta
+    eventKey === parsed.key &&
+    e.ctrlKey === parsed.ctrl &&
+    e.shiftKey === parsed.shift &&
+    e.altKey === parsed.alt &&
+    e.metaKey === parsed.meta
   );
 }
 
-export function useShortcuts() {
-  const [shortcuts, setShortcuts] = useState<Record<Action, Shortcut>>(load);
-  const shortcutsRef = useRef(shortcuts);
-  shortcutsRef.current = shortcuts;
+/**
+ * Registers active in-app keyboard shortcuts driven by authoritative backend `ShortcutBindings`.
+ * Automatically pauses while a shortcut recorder is active (fixes TS-004 and TS-028).
+ */
+export function useInAppShortcuts(
+  bindings: ShortcutBindings,
+  paused: boolean,
+  handlers: {
+    onCapture: () => void;
+    onCaptureCode: () => void;
+    onCaptureClipboard: () => void;
+    onToggleSettings: () => void;
+  },
+) {
+  const handlersRef = useRef(handlers);
+  handlersRef.current = handlers;
 
-  const updateShortcut = useCallback((action: Action, s: Shortcut) => {
-    const next = { ...shortcutsRef.current, [action]: s };
-    shortcutsRef.current = next;
-    setShortcuts(next);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    } catch { /* ignore */ }
-  }, []);
+  const bindingsRef = useRef(bindings);
+  bindingsRef.current = bindings;
 
-  const register = useCallback(
-    (handlers: Partial<Record<Action, () => void>>) => {
-      const cb = (e: KeyboardEvent) => {
-        for (const [action, handler] of Object.entries(handlers)) {
-          if (handler && matchEvent(e, shortcutsRef.current[action as Action])) {
-            e.preventDefault();
-            e.stopPropagation();
-            handler();
-            return;
-          }
-        }
-      };
-      document.addEventListener("keydown", cb, true);
-      return () => document.removeEventListener("keydown", cb, true);
-    },
-    [],
-  );
+  useEffect(() => {
+    if (paused) return;
 
-  return { shortcuts, updateShortcut, register };
+    const onKeyDown = (e: KeyboardEvent) => {
+      const b = bindingsRef.current;
+      if (matchesShortcut(e, b.toggle_settings)) {
+        e.preventDefault();
+        e.stopPropagation();
+        handlersRef.current.onToggleSettings();
+        return;
+      }
+      if (matchesShortcut(e, b.capture_code)) {
+        e.preventDefault();
+        e.stopPropagation();
+        handlersRef.current.onCaptureCode();
+        return;
+      }
+      if (matchesShortcut(e, b.capture_clipboard)) {
+        e.preventDefault();
+        e.stopPropagation();
+        handlersRef.current.onCaptureClipboard();
+        return;
+      }
+      if (matchesShortcut(e, b.capture)) {
+        e.preventDefault();
+        e.stopPropagation();
+        handlersRef.current.onCapture();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [paused]);
 }

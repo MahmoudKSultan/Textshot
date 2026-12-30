@@ -1,17 +1,49 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+/* Local offline Inter font bundle — zero external network requests (fixes TS-012) */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-stone-50 text-stone-900 font-sans antialiased;
-  margin: 0;
-  padding: 0;
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 font-sans antialiased selection:bg-stone-900 selection:text-white dark:selection:bg-stone-200 dark:selection:text-stone-950;
+    margin: 0;
+    padding: 0;
+  }
+
+  select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 1.75rem !important;
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 0.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2378716c'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+  }
+
+  select option {
+    @apply bg-white text-stone-900 dark:bg-stone-900 dark:text-stone-100;
+  }
+
+  #root {
+    @apply h-dvh overflow-hidden;
+  }
 }
 
-#root {
-  @apply min-h-screen;
+.bidi-plaintext {
+  unicode-bidi: plaintext;
 }
 
 @keyframes pulse-dot {
@@ -21,13 +53,4 @@ body {
 
 .animate-pulse-dot {
   animation: pulse-dot 2s ease-in-out infinite;
-}
-
-@keyframes fade-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fade-in 0.2s ease-out;
 }
