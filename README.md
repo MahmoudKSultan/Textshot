@@ -1,173 +1,109 @@
 # TextShot
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Tauri v2](https://img.shields.io/badge/Tauri-v2.11-purple)](https://v2.tauri.app)
-[![Platform: Linux](https://img.shields.io/badge/platform-Linux-orange)](https://github.com/MahmoudKSultan/textshot)
-[![OCR: Tesseract](https://img.shields.io/badge/OCR-Tesseract-green)](https://github.com/tesseract-ocr/tesseract)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)](https://github.com/MahmoudKSultan/textshot/pulls)
+[![Tauri v2](https://img.shields.io/badge/Tauri-v2-purple)](https://v2.tauri.app)
+[![Offline OCR](https://img.shields.io/badge/OCR-100%25%20Offline-green)](#ocr-engine--accuracy)
 
-> Capture any screen region → extract text via OCR → copy to clipboard instantly.
+> Capture any screen region → extract text locally via offline OCR → copy to clipboard instantly.
 
-TextShot is a desktop OCR application for Linux that lets you select any area on your screen, run OCR (Tesseract), and copy the recognized text to your clipboard — all with a single click or keyboard shortcut.
+TextShot is a fast, privacy-first desktop OCR utility built with **Tauri v2**, **Rust**, **React**, and **TypeScript**. It runs silently in the background tray, extracts English, Arabic, mixed bidirectional text, programming code (preserving indentation), and tables 100% offline, and copies results straight to your clipboard.
 
 <img src="src-tauri/icons/128x128.png" width="128" height="128" alt="TextShot Icon">
 
-<!-- TODO: Add screenshot of the app in action
-<img src="screenshot.png" width="640" alt="TextShot Screenshot">
--->
+---
 
-Built with [Tauri v2](https://v2.tauri.app), React, TypeScript, and Rust.
+## Key Features
 
-## Features
+- **Frictionless Background Workflow** — Runs quietly in the system tray (closing the window hides to tray and releases WebView memory). Trigger capture from any app, get a privacy-safe desktop notification, and paste immediately without opening TextShot.
+- **3-Tier Global Keyboard Shortcuts** — Works across Linux Wayland & X11, Windows, and macOS with zero root privileges:
+  - **GNOME 48+ / KDE Plasma / Hyprland:** Native XDG `GlobalShortcuts` Portal (`ashpd`).
+  - **Ubuntu 24.04 / GNOME 40–47 Wayland:** Official opt-in GNOME Custom Keybinding (`gsettings`) + single-instance CLI (`textshot --capture`).
+  - **Linux X11 / Windows / macOS:** Native OS global hotkeys (`tauri-plugin-global-shortcut`).
+  - **Sway / i3 / Niri:** One-line compositor binding (`textshot --capture`).
+- **High-Accuracy Offline OCR** — Pure-Rust image preprocessing (auto dark-mode inversion, autocontrast, adaptive 2–3× Lanczos upscaling, 300 DPI metadata, smart PSM selection), warm cached Tesseract worker, TSV bounding-box indentation reconstruction, and optional SHA-256-verified `tessdata_best` model downloads.
+- **Extraction Modes** — `Auto`, `Code` (preserves indentation & symbols without hallucinated autocorrection), `Single Line` (joins soft wraps), `Table` (preserves columns), and `Prose`.
+- **Multiple Capture Sources** — Screen region capture, **Clipboard Image OCR** (`Ctrl+V` or Tray), and **Drag-and-Drop / Open Image File**.
+- **First-Class Arabic & RTL Support** — Editable `dir="auto"` bidirectional output, stray BiDi control-character cleanup, and dedicated Arabic `tessdata_best` support.
+- **100% Offline & Privacy-Focused** — Zero external network calls (local bundled fonts, strict offline CSP), private `0600`/`0700` temp & config files, opt-in local OCR history (disabled by default), and privacy-masked notifications.
+- **System-Adaptive Dark & Light Themes** — Follows OS appearance automatically or manually in Settings.
 
-- **Screen capture** — Select any region on screen using GNOME's interactive area selection (portal API)
-- **OCR** — Extract text via Tesseract (supports multiple languages like English, Arabic, French, etc.)
-- **Auto-copy** — Copies recognized text to clipboard automatically
-- **Customizable** — OCR language, keyboard shortcuts, auto-copy toggle, confidence display
-- **System tray** — Quick access to capture without focusing the app (requires AppIndicator extension)
-- **Keyboard shortcuts** — Configurable in-app shortcuts for faster workflow
+---
 
-## Requirements
+## Default Keyboard Shortcuts
 
-- **Linux** (tested on Ubuntu 24.04 / GNOME Wayland; also works on other distros with xdg-desktop-portal)
-- **Tesseract OCR** with language packs — installed automatically with the `.deb` package below. For AppImage or manual install:
-  ```bash
-  sudo apt install tesseract-ocr tesseract-ocr-eng tesseract-ocr-ara tesseract-ocr-fra tesseract-ocr-spa
-  ```
-- **GNOME AppIndicator extension** (for system tray icon on GNOME) — usually pre-installed on Ubuntu
+| Shortcut (Linux / Win) | Shortcut (macOS) | Scope | Action |
+|---|---|---|---|
+| `Ctrl+Shift+2` | `Cmd+Shift+2` | Global | Capture Screen Text |
+| `Ctrl+Shift+3` | `Cmd+Shift+3` | Global | Capture Code (Preserve Indentation) |
+| `Ctrl+Shift+4` | `Cmd+Shift+4` | In-App | OCR Image in Clipboard |
+| `Ctrl+,` | `Cmd+,` | In-App | Toggle Settings |
+| `Ctrl+V` | `Cmd+V` | In-App | Paste & OCR Clipboard Image |
 
-## Install
+All shortcuts are customizable in **Settings → Shortcuts**.
 
-### Option 1: Download the latest release
+---
 
-Download the `.deb` or `.AppImage` from the [Releases page](https://github.com/MahmoudKSultan/textshot/releases).
+## CLI Triggers (Single-Instance IPC)
 
-**Debian / Ubuntu / Linux Mint:**
+When TextShot is already running in the tray, invoking any CLI flag signals the background daemon in `< 70 ms` without opening a window:
+
 ```bash
-sudo apt install ./textshot_0.1.2_amd64.deb
+textshot --capture            # Interactive region OCR -> clipboard
+textshot --capture-code       # Code mode (preserves indentation)
+textshot --capture-clipboard  # OCR image currently in clipboard
+textshot --hidden             # Launch silently in tray (used by autostart)
+textshot --show               # Bring main window to front
 ```
 
-**Any Linux (AppImage — no install needed):**
+---
+
+## OCR Engine & Accuracy
+
+TextShot uses a pluggable `OcrEngine` architecture:
+- **Linux (Default):** Upgraded Tesseract 5 with pure-Rust preprocessing + warm worker + optional SHA-256-verified `tessdata_best` models.
+- **Windows 10/11 (Platform Adapter):** Native `Windows.Media.Ocr` (with optional Tesseract fallback).
+- **macOS 12.3+ (Platform Adapter):** Native Apple Vision (`VNRecognizeTextRequest`, language correction disabled to protect code/URLs/credentials).
+
+*(Platform verification status: Linux x86_64 is compiled, `.deb`-packaged, and runtime-verified; Windows and macOS adapters are implemented and wired into GitHub Actions CI pending hosted runner / native hardware verification.)*
+
+---
+
+## Development & Testing
+
+### Prerequisites (Ubuntu 24.04 / Debian)
+
 ```bash
-chmod +x textshot_0.1.2_amd64.AppImage
-./textshot_0.1.2_amd64.AppImage
+sudo apt install \
+  libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
+  libclang-dev libleptonica-dev libtesseract-dev \
+  tesseract-ocr tesseract-ocr-eng tesseract-ocr-ara
 ```
 
-> **Note:** Using `apt install` (not `dpkg -i`) automatically pulls in Tesseract and all required language packs.
-
-### Option 2: Build from source
-
-#### Prerequisites
-
-- Node.js 18+
-- [Rust toolchain](https://rustup.rs)
-- [Tauri system dependencies](https://v2.tauri.app/start/prerequisites/)
-- `libayatana-appindicator3-dev` (for system tray bundling):
-  ```bash
-  sudo apt install libayatana-appindicator3-dev
-  ```
-
-#### Build
+### Build & Run
 
 ```bash
-git clone https://github.com/MahmoudKSultan/textshot.git
-cd textshot
 npm install
-npx tauri build
+npm run tauri dev          # Development mode
+npx tauri build            # Production packages (.deb, .rpm, .AppImage / .msi / .dmg)
 ```
 
-Output:
-- `src-tauri/target/release/bundle/deb/textshot_0.1.0_amd64.deb`
-- `src-tauri/target/release/bundle/appimage/textshot_0.1.0_amd64.AppImage`
-
-#### Development
+### Automated Quality Gates & Benchmarks
 
 ```bash
-npm install
-npm run tauri dev
+npm run lint               # ESLint v9 (zero warnings)
+npm run typecheck          # TypeScript strict check
+npm test                   # Vitest + React Testing Library suite
+node scripts/bump-version.mjs --check
+
+cd src-tauri
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets   # Unit tests + security/persistence IT + 30-fixture OCR regression
+cargo run --release --example ocr_bench   # Production Rust OCR benchmark
 ```
 
-Starts Vite dev server with hot-reload.
-
-## Usage
-
-1. Launch **TextShot**
-2. Click **Capture Screen & OCR** (or press **Ctrl+Enter**)
-3. Select a region on screen using the crosshair
-4. The recognized text appears in the app and is copied to your clipboard
-
-### System Tray
-
-When running, TextShot adds a tray icon in the top bar (requires the [AppIndicator extension](https://extensions.gnome.org/extension/615/appindicator-support/) on GNOME). Right-click for:
-
-| Menu option | Action |
-|---|---|
-| **Take Screenshot** | Capture without focusing the app |
-| **Show Window** | Bring TextShot to front |
-| **Quit** | Exit the application |
-
-### Settings
-
-Click the gear icon ⚙ in the top-right corner to customize:
-
-| Setting | Description |
-|---|---|
-| **OCR Language** | Tesseract language code (e.g. `eng`, `ara`, `fra`) |
-| **Auto-copy** | Automatically copy OCR result to clipboard |
-| **Show Confidence** | Display OCR confidence score |
-| **Save Screenshot** | Save screenshot image to disk |
-
-### Keyboard Shortcuts
-
-| Shortcut | Action |
-|---|---|
-| Ctrl+Enter | Capture screen & run OCR |
-| Escape | Close settings panel |
-
-Shortcuts are customizable in the Settings panel.
-
-## Desktop Compatibility
-
-TextShot uses **xdg-desktop-portal** for screen capture, which integrates with your desktop's screenshot UI.
-
-| Desktop | Status |
-|---|---|
-| **GNOME** (Ubuntu, Fedora) | ✅ Full support — interactive area selection via portal |
-| **KDE Plasma** | ✅ Should work — uses KDE's portal screenshot |
-| **Linux Mint (Cinnamon/MATE)** | ✅ Works — falls back to `gnome-screenshot --area` or `mate-screenshot --area` if the portal doesn't support interactive selection. |
-| **XFCE** | ✅ Works — falls back to `xfce4-screenshooter --region` if the portal doesn't support interactive selection. |
-| **Other desktops** | ⚠️ Requires `gnome-screenshot`, `mate-screenshot`, or `xfce4-screenshooter` for interactive selection. Falls back to non-interactive portal capture if none are available. |
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Desktop framework | [Tauri v2](https://v2.tauri.app) |
-| Frontend | React, TypeScript, TailwindCSS, Vite |
-| OCR engine | Tesseract (via [leptess](https://crates.io/crates/leptess)) |
-| Screen capture | [ashpd](https://crates.io/crates/ashpd) (xdg-desktop-portal) |
-| Clipboard | [tauri-plugin-clipboard-manager](https://github.com/tauri-apps/tauri-plugin-clipboard-manager) |
-| System tray | Tauri tray-icon (libappindicator / libayatana) |
-
-## Roadmap
-
-- [ ] App screenshot in README
-- [ ] Flatpak / Snap package
-- [ ] Auto-start on login
-- [ ] OCR history
-- [ ] Multi-monitor support
-- [ ] Windows / macOS support
-
-## Contributing
-
-Contributions are welcome! Feel free to open issues, submit PRs, or suggest features.
-
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+---
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+MIT — see [LICENSE](LICENSE).

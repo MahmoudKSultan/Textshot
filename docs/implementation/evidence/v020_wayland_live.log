@@ -1,0 +1,6 @@
+[2m2026-12-30T07:24:12.394249Z[0m [32m INFO[0m [2mtextshot_lib[0m[2m:[0m TextShot starting [3mversion[0m[2m=[0m0.2.0 [3mos[0m[2m=[0mlinux [3mdisplay[0m[2m=[0mwayland [3mde[0m[2m=[0mubuntu:GNOME [3mengine[0m[2m=[0mtesseract
+[2m2026-12-30T07:24:12.399974Z[0m [32m INFO[0m [2mtextshot_lib::infrastructure::platform::linux::shortcuts[0m[2m:[0m Probed org.freedesktop.portal.GlobalShortcuts [3mportal_global_shortcuts[0m[2m=[0mfalse
+[2m2026-12-30T07:24:14.974142Z[0m [32m INFO[0m [2mtextshot_lib[0m[2m:[0m Destroying WebView on close to tray (low-memory background mode)
+[2m2026-12-30T07:24:17.888488Z[0m [32m INFO[0m [2mtextshot_lib[0m[2m:[0m Single-instance IPC received args: ["/dev/shm/textshot-target/release/textshot", "--capture-clipboard"]
+[2m2026-12-30T07:24:17.890023Z[0m [33m WARN[0m [2mtextshot_lib::presentation::commands::capture[0m[2m:[0m Background capture failed: No image found in system clipboard [3mcode[0m[2m=[0m"CLIPBOARD_NO_IMAGE"
+[2m2026-12-30T07:24:19.921287Z[0m [32m INFO[0m [2mtextshot_lib[0m[2m:[0m Lazily recreated main WebView window from background tray
