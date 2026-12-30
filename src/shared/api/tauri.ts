@@ -20,6 +20,7 @@ export const EVENTS = {
   SETTINGS_UPDATED: "settings-updated",
   SHORTCUT_STATUS: "shortcut-status",
   HISTORY_UPDATED: "history-updated",
+  SHOW_WORKSPACE: "show-workspace",
 } as const;
 
 export function parseIpcError(err: unknown): ErrorPayload {
@@ -160,6 +161,7 @@ export function subscribeEvents(handlers: {
   onSettingsUpdated?: (settings: AppSettings) => void;
   onShortcutStatus?: (status: ShortcutBackendStatus) => void;
   onHistoryUpdated?: (history: OcrHistoryItem[]) => void;
+  onShowWorkspace?: () => void;
 }): Promise<UnlistenFn[]> {
   const subs: Promise<UnlistenFn>[] = [];
   if (handlers.onOcrStarted) {
@@ -198,6 +200,9 @@ export function subscribeEvents(handlers: {
         handlers.onHistoryUpdated?.(e.payload),
       ),
     );
+  }
+  if (handlers.onShowWorkspace) {
+    subs.push(listen(EVENTS.SHOW_WORKSPACE, () => handlers.onShowWorkspace?.()));
   }
   return Promise.all(subs);
 }

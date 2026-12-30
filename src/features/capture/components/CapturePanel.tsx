@@ -165,6 +165,7 @@ export function CapturePanel() {
       onSettingsUpdated: (s) => setSettings(s),
       onShortcutStatus: (st) => setShortcutStatus(st),
       onHistoryUpdated: (h) => setHistory(h),
+      onShowWorkspace: () => setView("workspace"),
     });
 
     return () => {
@@ -366,13 +367,6 @@ export function CapturePanel() {
     [settings.ocr_language, settings.extraction_mode],
   );
 
-  const installedLangs = languages.filter((l) => l.installed);
-
-  const cycleTheme = () => {
-    const next = settings.theme === "dark" ? "light" : "dark";
-    void handleSaveSettings({ ...settings, theme: next });
-  };
-
   return (
     <div
       className="flex flex-col gap-3 flex-1 min-h-0"
@@ -399,76 +393,8 @@ export function CapturePanel() {
           </span>
         </div>
 
-        {/* Quick Controls + ≥32px accessible navigation icon buttons (TS-028) */}
+        {/* Clean ≥32px accessible navigation icon buttons (TS-028) */}
         <div className="flex items-center gap-1.5">
-          {view === "workspace" && (
-            <div className="flex items-center gap-1.5 mr-0.5">
-              <div className="inline-flex items-center h-8 rounded-lg surface-card pl-2 pr-0.5">
-                <span className="text-[10.5px] font-medium text-zinc-400 dark:text-zinc-500 mr-1 select-none">
-                  Lang
-                </span>
-                <select
-                  aria-label="Quick OCR language"
-                  value={settings.ocr_language}
-                  onChange={(e) => void handleSaveSettings({ ...settings, ocr_language: e.target.value })}
-                  className="h-full text-xs font-medium bg-transparent text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer"
-                >
-                  <option value="auto">Auto</option>
-                  {installedLangs.some((l) => l.code === "eng") &&
-                    installedLangs.some((l) => l.code === "ara") && (
-                      <option value="eng+ara">EN+AR</option>
-                    )}
-                  {installedLangs.map((l) => (
-                    <option key={l.code} value={l.code}>
-                      {l.code.toUpperCase()}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="inline-flex items-center h-8 rounded-lg surface-card pl-2 pr-0.5">
-                <span className="text-[10.5px] font-medium text-zinc-400 dark:text-zinc-500 mr-1 select-none">
-                  Mode
-                </span>
-                <select
-                  aria-label="Quick extraction mode"
-                  value={settings.extraction_mode}
-                  onChange={(e) =>
-                    void handleSaveSettings({
-                      ...settings,
-                      extraction_mode: e.target.value as ExtractionMode,
-                    })
-                  }
-                  className="h-full text-xs font-medium bg-transparent text-zinc-800 dark:text-zinc-200 focus:outline-none cursor-pointer"
-                >
-                  <option value="auto">Auto</option>
-                  <option value="code">Code</option>
-                  <option value="single_line">1-Line</option>
-                  <option value="table">Table</option>
-                  <option value="prose">Prose</option>
-                </select>
-              </div>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={cycleTheme}
-            aria-label="Toggle color theme"
-            title={settings.theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme"}
-            className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] hover:text-zinc-800 dark:hover:text-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-          >
-            {settings.theme === "dark" ? (
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-          </button>
-
           <button
             type="button"
             onClick={() => setView((v) => (v === "history" ? "workspace" : "history"))}

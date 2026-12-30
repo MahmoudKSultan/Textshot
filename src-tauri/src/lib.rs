@@ -50,6 +50,12 @@ pub struct AppState {
 /// Always dispatches onto the UI/GTK main thread and handles GNOME Wayland
 /// unminimize/raise reliably by remapping hidden/minimized surfaces.
 pub fn ensure_main_window(app: &AppHandle) {
+    let _ = tauri::Emitter::emit(
+        app,
+        presentation::events::EVENT_SHOW_WORKSPACE,
+        serde_json::json!({}),
+    );
+
     let app_handle = app.clone();
     let _ = app.run_on_main_thread(move || {
         if let Some(window) = app_handle.get_webview_window("main") {

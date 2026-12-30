@@ -290,4 +290,24 @@ describe("CapturePanel — core regressions & UX", () => {
       mode: "auto",
     });
   });
+
+  it("returns to main workspace when show-workspace event fires from notification or auto-open", async () => {
+    const user = userEvent.setup();
+    render(<CapturePanel />);
+    await screen.findByText("v0.2.0");
+
+    await user.click(screen.getByLabelText("Open settings"));
+    expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
+
+    act(() => {
+      for (const h of eventListeners.get("show-workspace") ?? []) {
+        h({ payload: {} });
+      }
+    });
+
+    await waitFor(() => {
+      expect(screen.queryByRole("heading", { name: "Settings" })).not.toBeInTheDocument();
+    });
+    expect(screen.getByLabelText("Capture screen region and run OCR")).toBeInTheDocument();
+  });
 });
