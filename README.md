@@ -13,9 +13,59 @@ TextShot is a fast, privacy-first desktop OCR utility built with **Tauri v2**, *
 
 ---
 
-## Download
+## Download & Install
 
-Prebuilt packages for **Linux** (`.deb`, `.rpm`, `.AppImage`), **Windows** (`.msi`, `.exe`), and **macOS** (`.dmg`) are published on the [GitHub Releases](https://github.com/MahmoudKSultan/textshot/releases/latest) page.
+Download the latest **`v0.2.1`** installer directly for your platform, or browse **[All GitHub Releases](https://github.com/MahmoudKSultan/Textshot/releases/latest)**:
+
+| Platform | Package | Direct Download (`v0.2.1`) |
+|---|---|---|
+| **Ubuntu / Debian (x64)** | `.deb` *(Recommended)* | [`textshot_0.2.1_amd64.deb`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_amd64.deb) |
+| **Fedora / RHEL / openSUSE (x64)** | `.rpm` | [`textshot-0.2.1-1.x86_64.rpm`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot-0.2.1-1.x86_64.rpm) |
+| **Any Linux Distro (x64)** | `.AppImage` | [`textshot_0.2.1_amd64.AppImage`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_amd64.AppImage) |
+| **Windows 10 / 11 (x64)** | `.exe` *(Recommended)* | [`textshot_0.2.1_x64-setup.exe`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_x64-setup.exe) |
+| **Windows 10 / 11 (x64)** | `.msi` | [`textshot_0.2.1_x64_en-US.msi`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_x64_en-US.msi) |
+| **macOS (Apple Silicon)** | `.dmg` | Build from source below *(prebuilt `.dmg` coming in next release)* |
+
+### Linux
+
+#### Ubuntu / Debian (`.deb`) — Recommended
+1. Download [`textshot_0.2.1_amd64.deb`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_amd64.deb).
+2. Install it (this also installs `tesseract-ocr` and English OCR automatically):
+   ```bash
+   sudo apt install ./textshot_0.2.1_amd64.deb
+   ```
+3. *(Optional)* Add Arabic or extra OCR language packs, or download high-accuracy `tessdata_best` models right inside **Settings → OCR & Models**:
+   ```bash
+   sudo apt install tesseract-ocr-ara   # Optional system Arabic pack
+   ```
+4. Launch **TextShot** from your app menu. On Ubuntu 24.04 / GNOME Wayland, click **Enable** on the top banner (or in **Settings → Shortcuts**) to register `Ctrl+Alt+S` globally (no root required).
+
+#### Fedora / RHEL / openSUSE (`.rpm`)
+1. Download [`textshot-0.2.1-1.x86_64.rpm`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot-0.2.1-1.x86_64.rpm).
+2. Install it:
+   ```bash
+   sudo dnf install ./textshot-0.2.1-1.x86_64.rpm
+   ```
+
+#### Any Linux Distro (`.AppImage`)
+1. Download [`textshot_0.2.1_amd64.AppImage`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_amd64.AppImage).
+2. Ensure `tesseract-ocr` and `tesseract-ocr-eng` are installed via your distro's package manager.
+3. Make it executable and run:
+   ```bash
+   chmod +x textshot_0.2.1_amd64.AppImage
+   ./textshot_0.2.1_amd64.AppImage
+   ```
+
+### Windows 10 / 11
+
+1. Download [`textshot_0.2.1_x64-setup.exe`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_x64-setup.exe) (recommended) or [`textshot_0.2.1_x64_en-US.msi`](https://github.com/MahmoudKSultan/Textshot/releases/download/v0.2.1/textshot_0.2.1_x64_en-US.msi).
+2. Run the installer. *(Because community builds are currently unsigned, Windows SmartScreen may show a warning — click **More info → Run anyway**.)*
+3. TextShot uses Windows' built-in `Windows.Media.Ocr` engine offline — no extra OCR dependencies required.
+
+### macOS (Apple Silicon)
+
+1. Once a `.dmg` is published (or after building locally with `npx tauri build --bundles dmg`), drag **TextShot** into **Applications**.
+2. On first launch (unsigned build), right-click **TextShot → Open**, then grant **Screen Recording** permission in **System Settings → Privacy & Security → Screen Recording** when prompted. TextShot uses Apple's native Vision Framework offline.
 
 ---
 
@@ -73,9 +123,9 @@ TextShot uses a pluggable `OcrEngine` architecture:
 
 | Platform | Compile & Tests | Packaging | Runtime Verification |
 |---|---|---|---|
-| **Linux (Ubuntu 24.04 Wayland/X11)** | Verified | `.deb`, `.rpm`, `.AppImage` | Live desktop verified |
-| **Windows 10/11 (x64)** | Verified on GitHub Actions (`windows-latest`) | `.msi`, `.exe` (NSIS) | Pending native hardware test |
-| **macOS (Apple Silicon)** | CI wired (`macos-latest`) | `.dmg` | Pending native hardware test |
+| **Linux (Ubuntu 24.04 Wayland/X11)** | Verified (GitHub Actions `ubuntu-24.04`) | `.deb`, `.rpm`, `.AppImage` | Live desktop verified |
+| **Windows 10/11 (x64)** | Verified (GitHub Actions `windows-latest`) | `.msi`, `.exe` (NSIS) | Pending native hardware test |
+| **macOS (Apple Silicon)** | Verified (GitHub Actions `macos-latest`) | `.dmg` | Pending native hardware test |
 
 ---
 
